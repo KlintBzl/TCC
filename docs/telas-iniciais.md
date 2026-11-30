@@ -42,5 +42,4 @@ Tela serviços
 
 Tela agenda
 
-
 <img width="838" height="487" alt="image" src="https://github.com/user-attachments/assets/e1933cbb-ae5a-45ad-a909-687b9b2722a5" />
