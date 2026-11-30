@@ -1,6 +1,3 @@
-Integrante 5 — Engenheiro de Qualidade e DevOps
-Entrega: primeiros casos de teste planejados
-
 O objetivo dessa etapa é garantir que o sistema de agendamento de compromissos funcione corretamente, evitando erros no cadastro, dados inválidos e conflitos de horários.
 
 1. Estudar as ferramentas de teste
