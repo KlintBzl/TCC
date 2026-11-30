@@ -25,3 +25,17 @@ O sistema deverá possuir uma navegação simples, permitindo que o usuário ace
 ## 4. Observação
 
 As telas descritas representam o planejamento inicial da interface. Os wireframes serão elaborados para visualizar a disposição dos elementos antes da implementação.
+
+## Telas:
+
+Tela inicial
+<img width="882" height="486" alt="image" src="https://github.com/user-attachments/assets/772e7a25-ccee-4f13-97ae-2e3317b94bb3" />
+
+Tela clientes
+<img width="871" height="457" alt="image" src="https://github.com/user-attachments/assets/2f5b395b-aa3a-4f96-94c4-0bae2e36935a" />
+
+Tela serviços
+<img width="871" height="451" alt="image" src="https://github.com/user-attachments/assets/2cd68b19-fbea-46d7-9e13-c23a8fcb2a51" />
+
+Tela agenda
+<img width="838" height="487" alt="image" src="https://github.com/user-attachments/assets/e1933cbb-ae5a-45ad-a909-687b9b2722a5" />
