@@ -1,11 +1,115 @@
+
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+
+    <title>Glow Beauty</title>
+
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-    
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+
+        <div class="logo">
+            Glow Beauty
+        </div>
+
+        <nav>
+            <a href="#inicio">Início</a>
+            <a href="#clientes">Clientes</a>
+            <a href="#servicos">Serviços</a>
+            <a href="#agenda">Agenda</a>
+        </nav>
+
+    </header>
+
+
+    <!-- CONTEÚDO PRINCIPAL -->
+    <main id="inicio" class="container">
+
+        <!-- BANNER DE BOAS-VINDAS -->
+        <section class="banner">
+
+            <p class="subtitulo">
+                SEU ESPAÇO DE ORGANIZAÇÃO
+            </p>
+
+            <h1>
+                Bem-vinda ao Glow Beauty
+            </h1>
+
+            <p>
+                Organize seus clientes, serviços e agendamentos
+                em um só lugar.
+            </p>
+
+        </section>
+
+
+        <!-- CARTÕES DE INFORMAÇÕES -->
+        <section class="resumo">
+
+            <!-- CLIENTES -->
+            <div class="card" id="clientes">
+
+                <p>Clientes cadastrados</p>
+
+                <h2 id="totalClientes">0</h2>
+
+            </div>
+
+
+            <!-- SERVIÇOS -->
+            <div class="card" id="servicos">
+
+                <p>Serviços cadastrados</p>
+
+                <h2 id="totalServicos">0</h2>
+
+            </div>
+
+
+            <!-- AGENDAMENTOS -->
+            <div class="card">
+
+                <p>Agendamentos</p>
+
+                <h2 id="totalAgendamentos">0</h2>
+
+            </div>
+
+        </section>
+
+
+        <!-- PRÓXIMOS AGENDAMENTOS -->
+        <section class="agenda-inicial" id="agenda">
+
+            <h2>
+                Próximos agendamentos
+            </h2>
+
+            <div id="listaAgendamentos">
+
+                <p>
+                    Nenhum próximo agendamento.
+                </p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="script.js"></script>
+
 </body>
+
 </html>

@@ -1,0 +1,206 @@
+
+/* Configurações gerais */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    background-color: #fff8fa;
+    font-family: Arial, sans-serif;
+}
+
+/* Cabeçalho */
+.cabecalho {
+    width: 100%;
+    height: 50px;
+    border: 2px solid #85465e;
+
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 0 9%;
+}
+
+/* Nome do salão */
+.logo {
+    font-family: Georgia, serif;
+    font-size: 18px;
+    font-weight: bold;
+    color: #85465e;
+}
+
+/* Menu */
+nav {
+    display: flex;
+    gap: 25px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #85465e;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+nav a:hover {
+    color: #c45b91;
+}
+
+
+/* Conteúdo principal */
+.container {
+    width: 81%;
+    margin: 22px auto;
+}
+
+/* Banner */
+.banner {
+    background-color: #f4b5b5;
+    padding: 32px;
+    border-radius: 15px;
+    margin-bottom: 18px;
+}
+
+.subtitulo {
+    font-size: 9px;
+    letter-spacing: 2px;
+    color: #85465e;
+    margin-bottom: 10px;
+}
+
+.banner h1 {
+    font-family: Georgia, serif;
+    font-size: 38px;
+    color: #bd5e8c;
+    margin-bottom: 8px;
+}
+
+.banner p:last-child {
+    color: #85465e;
+    font-size: 12px;
+}
+
+/* Cartões */
+.resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 11px;
+}
+
+.card {
+    background-color: #ffd6d6;
+    border: 1px solid #a64d79;
+    border-radius: 12px;
+    padding: 17px;
+}
+
+.card p {
+    font-size: 11px;
+    color: #85465e;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    font-family: Georgia, serif;
+    font-size: 24px;
+    color: #bd5e8c;
+}
+
+/* Área de próximos agendamentos */
+.agenda-inicial {
+    background-color: #ffc4c4;
+    border: 1px solid #a64d79;
+    border-radius: 12px;
+
+    min-height: 130px;
+    padding: 20px;
+
+    margin-top: 17px;
+}
+
+.agenda-inicial h2 {
+    font-family: Georgia, serif;
+    font-size: 16px;
+    color: #85465e;
+
+    margin-bottom: 35px;
+}
+
+#listaAgendamentos p {
+    font-size: 11px;
+    color: #bd5e8c;
+}
+
+
+/* Responsividade para tablets */
+@media (max-width: 768px) {
+
+    .container {
+        width: 90%;
+    }
+
+    .cabecalho {
+        padding: 0 4%;
+    }
+
+    .banner h1 {
+        font-size: 30px;
+    }
+
+    .resumo {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Responsividade para celulares */
+@media (max-width: 480px) {
+
+    .cabecalho {
+        height: auto;
+        padding: 15px;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 10px;
+    }
+
+    .container {
+        width: 92%;
+        margin: 18px auto;
+    }
+
+    .banner {
+        padding: 22px;
+    }
+
+    .banner h1 {
+        font-size: 25px;
+    }
+
+    .banner p:last-child {
+        line-height: 1.5;
+    }
+
+    .resumo {
+        grid-template-columns: 1fr;
+    }
+
+    .card {
+        padding: 15px;
+    }
+
+    .agenda-inicial {
+        min-height: 130px;
+    }
+}
