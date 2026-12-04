@@ -1,170 +1,182 @@
 # Glow Beauty — Sistema de Agendamento para Salão de Beleza
 
-## Sobre o projeto
+## 1. Sobre o projeto
 
-O Glow Beauty é um sistema web desenvolvido para facilitar a organização e o gerenciamento de um salão de beleza.
+O Glow Beauty é um sistema de agendamento desenvolvido para auxiliar na organização dos compromissos de um salão de beleza.
 
-O projeto tem como objetivo centralizar as informações dos clientes, serviços e compromissos, tornando o controle dos agendamentos mais simples, organizado e eficiente.
+O projeto tem como objetivo facilitar o cadastro, a consulta, a edição e a exclusão de compromissos, além de organizar os horários e evitar conflitos na agenda.
 
-A proposta é reduzir problemas causados pelo uso de cadernos, planilhas, mensagens e outros controles manuais, como compromissos esquecidos, horários duplicados e dificuldade para consultar informações.
+A proposta é substituir controles manuais, como anotações em cadernos e conversas por aplicativos de mensagens, por um sistema centralizado e mais organizado.
 
-## Objetivo geral
+## 2. Objetivo
 
-Desenvolver um sistema web que permita gerenciar clientes, serviços e compromissos de um salão de beleza, facilitando a organização da agenda e o controle dos horários disponíveis.
+Desenvolver uma aplicação web que permita gerenciar compromissos e informações relacionadas às atividades do salão, oferecendo mais praticidade para a organização da agenda.
 
-## Problemas que o sistema pretende resolver
+## 3. Funcionalidades previstas
 
-1. **Desorganização dos agendamentos:** dificuldade para controlar compromissos realizados manualmente, podendo ocorrer esquecimentos e horários duplicados.
-2. **Dificuldade no gerenciamento de clientes:** informações espalhadas em diferentes locais, dificultando consultas e atualizações.
-3. **Dificuldade no controle de serviços e horários:** falta de organização das informações dos serviços, suas durações e horários disponíveis.
+- Cadastrar compromissos.
+- Consultar compromissos por identificador.
+- Listar compromissos por dia e por semana.
+- Editar compromissos cadastrados.
+- Excluir compromissos.
+- Gerenciar os registros da segunda entidade do sistema.
+- Validar datas e horários.
+- Impedir sobreposição de horários, conforme as regras de negócio definidas.
+- Exibir mensagens de sucesso e de erro nas operações.
 
-O Glow Beauty pretende trabalhar na solução dos três problemas.
+## 4. Tecnologias utilizadas
 
-## Funcionalidades previstas
+As tecnologias previstas para o desenvolvimento incluem:
 
-- Cadastro, consulta, alteração e exclusão de clientes.
-- Cadastro e gerenciamento de serviços.
-- Cadastro de compromissos.
-- Listagem de compromissos por dia e semana.
-- Consulta dos detalhes dos compromissos.
-- Alteração e exclusão de compromissos.
-- Verificação da disponibilidade de horários.
-- Prevenção de conflitos de agendamento.
-
-## Tecnologias previstas
-
-### Front-end
 - HTML
 - CSS
 - JavaScript
-- TypeScript
-
-### Back-end
 - Node.js
 - NestJS
-- TypeScript
-
-### Banco de dados
-- PostgreSQL
-- Neon
 - TypeORM
+- PostgreSQL
+- Git e GitHub
+- Vitest e Supertest
+- Postman ou Insomnia para testes das rotas
 
-### Testes e qualidade
-- Vitest
-- Supertest
+A lista deve ser ajustada conforme as tecnologias efetivamente utilizadas no projeto.
 
-### Organização e desenvolvimento
-- Git
-- GitHub
-- GitHub Projects
-- GitHub Issues
-- Pull Requests
+## 5. Organização da equipe
 
-### Hospedagem prevista
-- Render
+| Integrante | Função | Responsabilidade principal |
+|---|---|---|
+| Integrante 1 | Líder de Projeto | Organização e acompanhamento da integração |
+| Integrante 2 | Analista de Requisitos e Documentação | Documentação da API e atualização dos documentos técnicos |
+| Integrante 3 | Desenvolvedor Front-end | Desenvolvimento das telas e integração com a API |
+| Integrante 4 | Desenvolvedor Back-end e Banco de Dados | CRUDs, consultas e regras de negócio |
+| Integrante 5 | Engenheiro de Qualidade e DevOps | Testes automatizados e verificação dos ambientes |
 
-## Equipe de desenvolvimento
-
-| Integrante | Função |
-|---|---|
-| Klint | Líder de Projeto (Product Owner) |
-| Rafaela C | Analista de Requisitos e Documentação |
-| Nicoly | Desenvolvedora Front-end |
-| Mayara | Desenvolvedora Back-end e Banco de Dados |
-| Gustavo | Engenheiro de Qualidade e DevOps |
-
-## Organização do projeto
-
-A estrutura prevista para organização dos arquivos é:
-
-```text
-glow-beauty/
-│
-├── docs/
-│   ├── equipe.md
-│   ├── problemas.md
-│   ├── pre-projeto.md
-│   ├── requisitos.md
-│   ├── regras-negocio.md
-│   ├── casos-de-uso.md
-│   └── planejamento-aula-hoje.md
-│
-├── frontend/
-│   ├── index.html
-│   ├── css/
-│   ├── js/
-│   └── assets/
-│
-├── backend/
-│
-├── .gitignore
-└── README.md
-```
-
-Observação: a estrutura poderá ser ajustada conforme o desenvolvimento do projeto.
-
-## Planejamento das atividades — 02/12/2026
+## 6. Planejamento da Aula 4
 
 ### Integrante 1 — Líder de Projeto
 
-- Conferir as tarefas das aulas anteriores.
-- Organizar Issues, Milestones e GitHub Projects.
-- Acompanhar o desenvolvimento da equipe.
-- Verificar branches e Pull Requests.
-- Organizar as pendências para a próxima aula.
+- Acompanhar o andamento das funcionalidades.
+- Organizar as prioridades das tarefas.
+- Conferir se o desenvolvimento segue os requisitos.
+- Acompanhar a comunicação entre front-end e back-end.
+- Verificar a atualização das Issues.
+- Acompanhar os Pull Requests.
+- Garantir que as alterações sejam revisadas antes de entrarem na branch main.
+- Identificar dificuldades e organizar as tarefas pendentes para a próxima aula.
+
+**Entrega esperada:** desenvolvimento acompanhado, tarefas organizadas e integração encaminhada.
 
 ### Integrante 2 — Analista de Requisitos e Documentação
 
-- Revisar o pré-projeto.
-- Finalizar os requisitos funcionais e não funcionais.
-- Documentar as regras de negócio.
-- Criar ou revisar os casos de uso.
-- Organizar os documentos na pasta docs/.
-- Conferir a coerência entre documentação e funcionalidades.
+- Consultar o desenvolvedor back-end sobre as rotas já implementadas.
+- Documentar os endpoints disponíveis.
+- Registrar os métodos HTTP utilizados.
+- Descrever a finalidade de cada endpoint.
+- Documentar parâmetros e dados necessários.
+- Criar exemplos de requisições e respostas.
+- Registrar os possíveis códigos HTTP.
+- Atualizar o arquivo `docs/api.md`.
+- Conferir se o DER representa as entidades e os relacionamentos implementados.
+- Atualizar os casos de uso, se necessário.
 
-### Integrante 3 — Desenvolvedora Front-end
+**Entrega esperada:** documentação da API atualizada, com rotas, métodos, exemplos e respostas documentadas.
 
-- Criar a estrutura inicial do front-end.
-- Organizar HTML, CSS e JavaScript.
-- Criar a primeira página.
-- Desenvolver o cabeçalho e a navegação.
-- Iniciar a tela da agenda e o formulário de cadastro.
-- Verificar a responsividade.
+### Integrante 3 — Desenvolvedor Front-end
 
-### Integrante 4 — Desenvolvedora Back-end e Banco de Dados
+- Desenvolver a tela principal da agenda com base nos wireframes.
+- Implementar a exibição dos compromissos.
+- Criar o formulário de cadastro.
+- Conectar o formulário à API utilizando JavaScript e `fetch`.
+- Exibir os dados recebidos do back-end.
+- Criar ações para acessar e editar compromissos.
+- Iniciar a funcionalidade de exclusão.
+- Implementar mensagens de sucesso e erro.
+- Criar a estrutura visual da segunda entidade.
+- Verificar a adaptação das telas para computadores e celulares.
 
-- Criar o projeto com NestJS e TypeScript.
-- Organizar módulos, controllers e services.
-- Configurar TypeORM e PostgreSQL.
-- Preparar o arquivo .env e conferir o .gitignore.
-- Criar a primeira entidade.
-- Iniciar o cadastro de compromissos.
-- Criar a rota /health.
+**Entrega esperada:** tela da agenda funcionando, formulário conectado à API e primeiros dados exibidos corretamente.
+
+### Integrante 4 — Desenvolvedor Back-end e Banco de Dados
+
+- Completar as operações restantes do CRUD da agenda.
+- Implementar a consulta de compromissos por ID.
+- Implementar a atualização e a exclusão de compromissos.
+- Implementar o CRUD da segunda entidade.
+- Criar listagens por dia e por semana.
+- Validar datas e horários.
+- Impedir conflitos de horários conforme a regra definida.
+- Impedir que a data e o horário finais sejam anteriores aos iniciais.
+- Retornar os códigos HTTP adequados.
+- Testar as rotas com Postman ou Insomnia.
+- Verificar a persistência dos dados no PostgreSQL.
+
+**Entrega esperada:** CRUDs das entidades, consultas da agenda e regras de negócio implementadas no back-end.
 
 ### Integrante 5 — Engenheiro de Qualidade e DevOps
 
-- Estudar Vitest e Supertest.
-- Preparar a estrutura de testes automatizados.
-- Planejar os testes de cadastro, consulta, edição e exclusão.
-- Planejar testes de conflitos de horários.
-- Preparar um banco de dados para testes.
-- Pesquisar a publicação do back-end no Render.
-- Acompanhar os testes da rota /health.
+- Implementar testes automatizados para o CRUD da agenda.
+- Testar cadastro, consulta, edição e exclusão.
+- Implementar testes para o CRUD da segunda entidade.
+- Testar a prevenção de conflitos de horários.
+- Testar datas inválidas e registros inexistentes.
+- Verificar os códigos HTTP retornados.
+- Executar os testes com `npm run test:e2e`.
+- Conferir se os testes utilizam o banco de dados de teste.
+- Registrar resultados e erros em `docs/testes-manuais.md`.
+- Comunicar os problemas encontrados ao back-end.
 
-## Estado atual do projeto
+**Entrega esperada:** testes automatizados das funcionalidades implementadas, erros identificados e resultados registrados.
 
-O projeto está na etapa de organização da documentação e início da estrutura de desenvolvimento.
+## 7. Documentação do projeto
 
-As próximas entregas incluem:
+A documentação técnica deve ser organizada no diretório `docs/`.
 
-- Documentação revisada e organizada.
-- Primeira página do front-end.
-- Estrutura inicial do back-end.
-- Preparação da conexão com o banco de dados.
-- Primeiros cenários de testes automatizados.
+Estrutura sugerida:
 
-Importante: as atividades planejadas não significam que todas já foram concluídas. O andamento será atualizado conforme cada integrante realizar suas tarefas.
+```text
+docs/
+├── equipe.md
+├── problemas.md
+├── pre-projeto.md
+├── requisitos.md
+├── regras-negocio.md
+├── casos-de-uso.md
+├── api.md
+├── der.md
+└── testes-manuais.md
+```
 
-## Objetivo final
+O arquivo `README.md` apresenta uma visão geral do projeto. Os documentos dentro de `docs/` detalham os requisitos, as regras de negócio, os casos de uso, a API, o banco de dados e os testes.
 
-Entregar um sistema web funcional, organizado e fácil de utilizar, que ajude o salão de beleza a gerenciar clientes, serviços e compromissos, melhorando o controle da agenda e evitando conflitos de horários.
+## 8. Instalação e execução
+
+As instruções de instalação e execução devem ser preenchidas conforme a estrutura real do repositório e os comandos definidos pelo desenvolvedor back-end.
+
+Antes de executar o projeto, é necessário confirmar:
+
+- Como instalar as dependências.
+- Como configurar o arquivo `.env`.
+- Quais variáveis de ambiente são necessárias.
+- Como iniciar o back-end.
+- Como iniciar o front-end.
+- Como conectar o banco de dados.
+
+Não devem ser publicados valores secretos, senhas ou credenciais no GitHub.
+
+## 9. Links do projeto
+
+- Repositório GitHub: https://github.com/KlintBzl/TCC.git
+- Sistema publicado: [Adicionar link, quando disponível]
+- Documentação da API: [Adicionar link ou caminho do arquivo]
+
+## 10. Resultado esperado da Aula 4
+
+Ao final da aula, a equipe deverá ter avançado nos seguintes pontos:
+
+- **Liderança:** organização e acompanhamento do desenvolvimento.
+- **Documentação:** endpoints da API documentados e documentos técnicos revisados.
+- **Front-end:** agenda e formulários conectados ao back-end.
+- **Back-end:** CRUDs das duas entidades, consultas e regras de negócio implementados.
+- **Qualidade e DevOps:** testes automatizados executados e problemas registrados.
+
+As funcionalidades e documentações devem ser atualizadas conforme o que realmente estiver implementado e validado pela equipe.
