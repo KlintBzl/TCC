@@ -1,5 +1,15 @@
+:root {
+    --fundo: #fff8fa;
+    --rosa: #f4b5b5;
+    --rosa-claro: #ffd6d6;
+    --rosa-medio: #bd5e8c;
+    --vinho: #85465e;
+    --branco: #ffffff;
+    --borda: #e7a9bd;
+    --texto: #684253;
+    --sombra: 0 5px 18px rgba(133, 70, 94, 0.08);
+}
 
-/* Configurações gerais */
 * {
     margin: 0;
     padding: 0;
@@ -7,200 +17,484 @@
 }
 
 body {
-    background-color: #fff8fa;
+    min-height: 100vh;
+    background: var(--fundo);
+    color: var(--texto);
     font-family: Arial, sans-serif;
 }
 
-/* Cabeçalho */
-.cabecalho {
-    width: 100%;
-    height: 50px;
-    border: 2px solid #85465e;
+/* CABEÇALHO */
 
+.cabecalho {
+    min-height: 68px;
+    width: 100%;
+    padding: 12px 9%;
     display: flex;
     align-items: center;
     justify-content: space-between;
-
-    padding: 0 9%;
+    gap: 22px;
+    background: var(--branco);
+    border-bottom: 1px solid var(--borda);
 }
 
-/* Nome do salão */
 .logo {
+    color: var(--vinho);
     font-family: Georgia, serif;
-    font-size: 18px;
+    font-size: 25px;
     font-weight: bold;
-    color: #85465e;
-}
-
-/* Menu */
-nav {
-    display: flex;
-    gap: 25px;
-}
-
-nav a {
     text-decoration: none;
-    color: #85465e;
-    font-size: 11px;
+    white-space: nowrap;
+}
+
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    flex-wrap: wrap;
+}
+
+.menu a {
+    color: var(--vinho);
+    font-size: 14px;
     font-weight: bold;
+    text-decoration: none;
+    padding: 9px 2px;
+    border-bottom: 2px solid transparent;
 }
 
-nav a:hover {
-    color: #c45b91;
+.menu a:hover,
+.menu a.ativo {
+    color: var(--rosa-medio);
+    border-bottom-color: var(--rosa-medio);
 }
 
+/* CONTEÚDO */
 
-/* Conteúdo principal */
 .container {
-    width: 81%;
-    margin: 22px auto;
+    width: min(1100px, 84%);
+    margin: 30px auto 45px;
 }
 
-/* Banner */
+/* BANNER */
+
 .banner {
-    background-color: #f4b5b5;
-    padding: 32px;
-    border-radius: 15px;
-    margin-bottom: 18px;
+    padding: 38px 40px;
+    margin-bottom: 22px;
+    border-radius: 16px;
+    background: linear-gradient(110deg, var(--rosa-claro), var(--rosa));
 }
 
 .subtitulo {
-    font-size: 9px;
+    margin-bottom: 9px;
+    color: var(--vinho);
+    font-size: 10px;
+    font-weight: bold;
     letter-spacing: 2px;
-    color: #85465e;
+}
+
+.banner h1,
+.cabecalho-pagina h1 {
     margin-bottom: 10px;
-}
-
-.banner h1 {
+    color: var(--rosa-medio);
     font-family: Georgia, serif;
-    font-size: 38px;
-    color: #bd5e8c;
-    margin-bottom: 8px;
+    font-size: clamp(28px, 4vw, 40px);
 }
 
-.banner p:last-child {
-    color: #85465e;
-    font-size: 12px;
+.banner > p:last-child,
+.cabecalho-pagina p:last-child {
+    color: var(--vinho);
+    line-height: 1.6;
+    font-size: 14px;
 }
 
-/* Cartões */
+/* CARTÕES */
+
 .resumo {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 11px;
+    gap: 16px;
+}
+
+.card,
+.painel {
+    background: var(--branco);
+    border: 1px solid var(--borda);
+    border-radius: 13px;
+    box-shadow: var(--sombra);
 }
 
 .card {
-    background-color: #ffd6d6;
-    border: 1px solid #a64d79;
-    border-radius: 12px;
-    padding: 17px;
+    padding: 21px;
+    background: var(--rosa-claro);
 }
 
 .card p {
-    font-size: 11px;
-    color: #85465e;
-    margin-bottom: 12px;
+    color: var(--vinho);
+    font-size: 13px;
+    margin-bottom: 10px;
 }
 
 .card h2 {
+    color: var(--rosa-medio);
     font-family: Georgia, serif;
-    font-size: 24px;
-    color: #bd5e8c;
+    font-size: 30px;
+    margin-bottom: 12px;
 }
 
-/* Área de próximos agendamentos */
-.agenda-inicial {
-    background-color: #ffc4c4;
-    border: 1px solid #a64d79;
-    border-radius: 12px;
-
-    min-height: 130px;
-    padding: 20px;
-
-    margin-top: 17px;
+.link-card {
+    color: var(--vinho);
+    font-size: 12px;
+    font-weight: bold;
+    text-decoration: none;
 }
 
-.agenda-inicial h2 {
+.link-card:hover {
+    text-decoration: underline;
+}
+
+/* PAINÉIS */
+
+.painel {
+    padding: 24px;
+    margin-top: 20px;
+}
+
+.titulo-secao,
+.cabecalho-pagina {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+}
+
+.titulo-secao {
+    margin-bottom: 17px;
+}
+
+.titulo-secao h2,
+.painel h2 {
+    color: var(--vinho);
     font-family: Georgia, serif;
-    font-size: 16px;
-    color: #85465e;
-
-    margin-bottom: 35px;
+    font-size: 22px;
 }
 
-#listaAgendamentos p {
+/* BOTÕES */
+
+.botao-secundario,
+.botao-principal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 40px;
+    padding: 10px 16px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--vinho);
+    color: var(--branco);
+    font-size: 13px;
+    font-weight: bold;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.botao-secundario:hover,
+.botao-principal:hover {
+    background: var(--rosa-medio);
+}
+
+/* CABEÇALHO DAS PÁGINAS */
+
+.cabecalho-pagina {
+    margin: 10px 0 22px;
+}
+
+.cabecalho-pagina h1 {
+    margin-bottom: 7px;
+}
+
+.etiqueta,
+.contador {
+    padding: 9px 13px;
+    border-radius: 20px;
+    background: var(--rosa-claro);
+    color: var(--vinho);
+    font-size: 12px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+/* AGENDA */
+
+.lista-compromissos {
+    display: grid;
+    gap: 11px;
+}
+
+.item-compromisso {
+    display: grid;
+    grid-template-columns: 115px 1fr auto;
+    align-items: center;
+    gap: 16px;
+    padding: 15px;
+    border: 1px solid #f0c5d2;
+    border-radius: 9px;
+    background: #fffafb;
+}
+
+.horario-compromisso {
+    color: var(--rosa-medio);
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.detalhe-compromisso strong {
+    display: block;
+    color: var(--vinho);
+    margin-bottom: 5px;
+}
+
+.detalhe-compromisso span,
+.status-compromisso {
+    color: #8a6878;
+    font-size: 12px;
+}
+
+.status-compromisso {
+    padding: 6px 9px;
+    border-radius: 20px;
+    background: var(--rosa-claro);
+}
+
+.estado-vazio {
+    padding: 17px;
+    color: #987b89;
+    font-size: 13px;
+    text-align: center;
+}
+
+.observacao {
+    margin-top: 16px;
+    color: #987b89;
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+/* FILTROS E CAMPOS */
+
+.barra-filtros {
+    display: grid;
+    grid-template-columns: 1fr 220px auto;
+    align-items: end;
+    gap: 14px;
+    margin-bottom: 28px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.campo label {
+    color: var(--vinho);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.campo input,
+.campo textarea {
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    outline: none;
+    background: #fff;
+    color: var(--texto);
+    font: inherit;
+    font-size: 13px;
+}
+
+.campo textarea {
+    resize: vertical;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+    border-color: var(--rosa-medio);
+    box-shadow: 0 0 0 3px rgba(189, 94, 140, .12);
+}
+
+.titulo-lista {
+    padding-top: 18px;
+    border-top: 1px solid #f1d7e0;
+}
+
+/* CADASTRO DE CLIENTES E SERVIÇOS */
+
+.grade-gerenciamento {
+    display: grid;
+    grid-template-columns: minmax(260px, .78fr) minmax(0, 1.6fr);
+    align-items: start;
+    gap: 20px;
+}
+
+.grade-gerenciamento .painel {
+    margin-top: 0;
+}
+
+.painel-formulario h2 {
+    margin-bottom: 20px;
+}
+
+.formulario {
+    display: grid;
+    gap: 15px;
+}
+
+.mensagem {
+    min-height: 16px;
+    font-size: 12px;
+}
+
+.busca-tabela {
+    max-width: 430px;
+    margin: 0 0 16px;
+}
+
+/* TABELAS */
+
+.tabela-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+}
+
+th,
+td {
+    padding: 13px 11px;
+    border-bottom: 1px solid #f1d7e0;
+    font-size: 12px;
+}
+
+th {
+    background: #fff1f5;
+    color: var(--vinho);
     font-size: 11px;
-    color: #bd5e8c;
 }
 
+td {
+    color: var(--texto);
+}
 
-/* Responsividade para tablets */
-@media (max-width: 768px) {
+/* EXCLUIR */
+
+.acao-excluir {
+    padding: 6px 9px;
+    border: 1px solid var(--borda);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--vinho);
+    cursor: pointer;
+    font-size: 11px;
+}
+
+.acao-excluir:hover {
+    background: var(--rosa-claro);
+}
+
+/* RODAPÉ */
+
+.rodape {
+    padding: 20px;
+    color: #9a7787;
+    text-align: center;
+    font-size: 11px;
+}
+
+/* TABLETS */
+
+@media (max-width: 850px) {
+    .cabecalho {
+        padding: 13px 5%;
+    }
 
     .container {
         width: 90%;
     }
 
-    .cabecalho {
-        padding: 0 4%;
+    .grade-gerenciamento {
+        grid-template-columns: 1fr;
     }
 
-    .banner h1 {
-        font-size: 30px;
+    .barra-filtros {
+        grid-template-columns: 1fr 1fr;
     }
 
-    .resumo {
-        grid-template-columns: repeat(2, 1fr);
+    .barra-filtros button {
+        grid-column: 1 / -1;
     }
 }
 
-/* Responsividade para celulares */
-@media (max-width: 480px) {
+/* CELULARES */
 
+@media (max-width: 560px) {
     .cabecalho {
-        height: auto;
-        padding: 15px;
         flex-direction: column;
-        gap: 15px;
+        align-items: center;
     }
 
-    nav {
-        gap: 15px;
-        flex-wrap: wrap;
+    .menu {
         justify-content: center;
+        gap: 10px 18px;
     }
 
-    nav a {
-        font-size: 10px;
+    .menu a {
+        font-size: 12px;
     }
 
     .container {
         width: 92%;
-        margin: 18px auto;
+        margin-top: 20px;
     }
 
     .banner {
-        padding: 22px;
-    }
-
-    .banner h1 {
-        font-size: 25px;
-    }
-
-    .banner p:last-child {
-        line-height: 1.5;
+        padding: 25px 21px;
     }
 
     .resumo {
         grid-template-columns: 1fr;
     }
 
-    .card {
-        padding: 15px;
+    .cabecalho-pagina,
+    .titulo-secao {
+        align-items: flex-start;
+        flex-direction: column;
     }
 
-    .agenda-inicial {
-        min-height: 130px;
+    .barra-filtros {
+        grid-template-columns: 1fr;
+    }
+
+    .barra-filtros button {
+        grid-column: auto;
+    }
+
+    .painel {
+        padding: 17px;
+    }
+
+    .item-compromisso {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    .status-compromisso {
+        justify-self: start;
     }
 }

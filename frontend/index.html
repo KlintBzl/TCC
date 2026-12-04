@@ -1,115 +1,74 @@
-
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Glow Beauty</title>
-
+    <title>Glow Beauty | Início</title>
     <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="img/home_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
+    <script src="script.js" defer></script>
 </head>
+<body data-page="inicio">
 
-<body>
-
-    <!-- CABEÇALHO -->
     <header class="cabecalho">
+        <a class="logo" href="index.html">Glow Beauty</a>
 
-        <div class="logo">
-            Glow Beauty
-        </div>
-
-        <nav>
-            <a href="#inicio">Início</a>
-            <a href="#clientes">Clientes</a>
-            <a href="#servicos">Serviços</a>
-            <a href="#agenda">Agenda</a>
+        <nav class="menu">
+            <a href="index.html" data-link="inicio">Início</a>
+            <a href="clientes.html" data-link="clientes">Clientes</a>
+            <a href="servicos.html" data-link="servicos">Serviços</a>
+            <a href="agenda.html" data-link="agenda">Agenda</a>
         </nav>
-
     </header>
 
+    <main class="container">
 
-    <!-- CONTEÚDO PRINCIPAL -->
-    <main id="inicio" class="container">
-
-        <!-- BANNER DE BOAS-VINDAS -->
         <section class="banner">
-
-            <p class="subtitulo">
-                SEU ESPAÇO DE ORGANIZAÇÃO
-            </p>
-
-            <h1>
-                Bem-vinda(o) ao Glow Beauty
-            </h1>
-
-            <p>
-                Organize seus clientes, serviços e agendamentos
-                em um só lugar.
-            </p>
-
+            <p class="subtitulo">SEU ESPAÇO DE ORGANIZAÇÃO</p>
+            <h1>Bem-vinda(o) ao Glow Beauty</h1>
+            <p>Organize os clientes, serviços e compromissos do seu salão em um só lugar.</p>
         </section>
 
-
-        <!-- CARTÕES DE INFORMAÇÕES -->
         <section class="resumo">
-
-            <!-- CLIENTES -->
-            <div class="card" id="clientes">
-
+            <article class="card">
                 <p>Clientes cadastrados</p>
-
                 <h2 id="totalClientes">0</h2>
+                <a href="clientes.html" class="link-card">Ver clientes</a>
+            </article>
 
-            </div>
-
-
-            <!-- SERVIÇOS -->
-            <div class="card" id="servicos">
-
+            <article class="card">
                 <p>Serviços cadastrados</p>
-
                 <h2 id="totalServicos">0</h2>
+                <a href="servicos.html" class="link-card">Ver serviços</a>
+            </article>
 
-            </div>
-
-
-            <!-- AGENDAMENTOS -->
-            <div class="card">
-
-                <p>Agendamentos</p>
-
+            <article class="card">
+                <p>Compromissos na agenda</p>
                 <h2 id="totalAgendamentos">0</h2>
-
-            </div>
-
+                <a href="agenda.html" class="link-card">Ver agenda</a>
+            </article>
         </section>
 
+        <section class="painel">
+            <div class="titulo-secao">
+                <div>
+                    <p class="subtitulo">ACOMPANHAMENTO</p>
+                    <h2>Próximos compromissos</h2>
+                </div>
 
-        <!-- PRÓXIMOS AGENDAMENTOS -->
-        <section class="agenda-inicial" id="agenda">
-
-            <h2>
-                Próximos agendamentos
-            </h2>
-
-            <div id="listaAgendamentos">
-
-                <p>
-                    Nenhum próximo agendamento.
-                </p>
-
+                <a class="botao-secundario" href="agenda.html">Abrir agenda</a>
             </div>
 
+            <div id="resumoAgenda" class="lista-compromissos">
+                <p class="estado-vazio">Carregando compromissos...</p>
+            </div>
         </section>
 
     </main>
 
-
-    <!-- JAVASCRIPT -->
-    <script src="script.js"></script>
+    <footer class="rodape">
+        Glow Beauty · Organização e cuidado em um só lugar
+    </footer>
 
 </body>
-
 </html>

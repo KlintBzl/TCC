@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Beauty | Serviços</title>
+    <link rel="stylesheet" href="style.css">
+        <link rel="icon" href="img/content_paste_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
+    <script src="script.js" defer></script>
+</head>
+<body data-page="servicos">
+
+    <header class="cabecalho">
+        <a class="logo" href="index.html">Glow Beauty</a>
+
+        <nav class="menu">
+            <a href="index.html" data-link="inicio">Início</a>
+            <a href="clientes.html" data-link="clientes">Clientes</a>
+            <a href="servicos.html" data-link="servicos">Serviços</a>
+            <a href="agenda.html" data-link="agenda">Agenda</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="cabecalho-pagina">
+            <div>
+                <p class="subtitulo">CATÁLOGO DO SALÃO</p>
+                <h1>Serviços</h1>
+                <p>Organize os serviços oferecidos pelo Glow Beauty.</p>
+            </div>
+
+            <span class="etiqueta" id="contadorServicos">
+                0 serviços
+            </span>
+        </section>
+
+        <section class="grade-gerenciamento">
+
+            <div class="painel painel-formulario">
+                <p class="subtitulo">NOVO REGISTRO</p>
+                <h2>Cadastrar serviço</h2>
+
+                <form id="formServico" class="formulario">
+
+                    <div class="campo">
+                        <label for="nomeServico">Nome do serviço</label>
+                        <input
+                            type="text"
+                            id="nomeServico"
+                            name="nome"
+                            placeholder="Ex.: Manicure"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="descricaoServico">Descrição</label>
+                        <textarea
+                            id="descricaoServico"
+                            name="descricao"
+                            rows="3"
+                            placeholder="Descreva o serviço"
+                        ></textarea>
+                    </div>
+
+                    <div class="campo">
+                        <label for="duracaoServico">Duração (minutos)</label>
+                        <input
+                            type="number"
+                            id="duracaoServico"
+                            name="duracao"
+                            min="1"
+                            placeholder="Ex.: 60"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="precoServico">Valor (R$)</label>
+                        <input
+                            type="number"
+                            id="precoServico"
+                            name="preco"
+                            min="0"
+                            step="0.01"
+                            placeholder="Ex.: 50,00"
+                            required
+                        >
+                    </div>
+
+                    <button class="botao-principal" type="submit">
+                        Salvar serviço
+                    </button>
+
+                    <p id="mensagemServico" class="mensagem" role="status"></p>
+
+                </form>
+            </div>
+
+            <div class="painel">
+
+                <div class="titulo-secao">
+                    <div>
+                        <p class="subtitulo">CATÁLOGO</p>
+                        <h2>Serviços cadastrados</h2>
+                    </div>
+                </div>
+
+                <div class="campo campo-busca busca-tabela">
+                    <label for="buscarServico">Buscar serviço</label>
+                    <input
+                        type="search"
+                        id="buscarServico"
+                        placeholder="Pesquisar serviço..."
+                    >
+                </div>
+
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Serviço</th>
+                                <th>Duração</th>
+                                <th>Valor</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabelaServicos">
+                            <tr>
+                                <td colspan="4" class="estado-vazio">
+                                    Carregando serviços...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="rodape">Glow Beauty · Serviços</footer>
+
+</body>
+</html>
