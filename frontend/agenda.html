@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Beauty | Agenda</title>
+    <link rel="stylesheet" href="style.css">
+        <link rel="icon" href="img/calendar_month_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
+    <script src="script.js" defer></script>
+</head>
+<body data-page="agenda">
+
+    <header class="cabecalho">
+        <a class="logo" href="index.html">Glow Beauty</a>
+
+        <nav class="menu">
+            <a href="index.html" data-link="inicio">Início</a>
+            <a href="clientes.html" data-link="clientes">Clientes</a>
+            <a href="servicos.html" data-link="servicos">Serviços</a>
+            <a href="agenda.html" data-link="agenda">Agenda</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="cabecalho-pagina">
+            <div>
+                <p class="subtitulo">ORGANIZAÇÃO DO SALÃO</p>
+                <h1>Agenda</h1>
+                <p>Consulte os compromissos registrados para os próximos dias.</p>
+            </div>
+
+            <span class="etiqueta">Visualização da agenda</span>
+        </section>
+
+        <section class="painel">
+
+            <div class="barra-filtros">
+                <div class="campo campo-busca">
+                    <label for="buscarCompromisso">Buscar compromisso</label>
+                    <input
+                        type="search"
+                        id="buscarCompromisso"
+                        placeholder="Digite o nome ou serviço..."
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="filtroData">Filtrar por data</label>
+                    <input type="date" id="filtroData">
+                </div>
+
+                <button
+                    class="botao-secundario"
+                    type="button"
+                    id="limparFiltroAgenda"
+                >
+                    Limpar filtros
+                </button>
+            </div>
+
+            <div class="titulo-secao titulo-lista">
+                <div>
+                    <p class="subtitulo">COMPROMISSOS REGISTRADOS</p>
+                    <h2>Próximos horários</h2>
+                </div>
+
+                <span class="contador" id="contadorAgenda">
+                    0 compromissos
+                </span>
+            </div>
+
+            <div id="listaAgenda" class="lista-compromissos">
+                <p class="estado-vazio">Carregando compromissos...</p>
+            </div>
+
+            <p class="observacao">
+                Esta tela é somente para visualizar e consultar a agenda.
+                Não há formulário de cadastro de compromisso nesta página.
+            </p>
+
+        </section>
+
+    </main>
+
+    <footer class="rodape">Glow Beauty · Agenda</footer>
+
+</body>
+</html>

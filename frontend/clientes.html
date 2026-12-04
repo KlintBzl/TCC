@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glow Beauty | Clientes</title>
+    <link rel="stylesheet" href="style.css">
+        <link rel="icon" href="img/person_pin_circle_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
+
+    <script src="script.js" defer></script>
+</head>
+<body data-page="clientes">
+
+    <header class="cabecalho">
+        <a class="logo" href="index.html">Glow Beauty</a>
+
+        <nav class="menu">
+            <a href="index.html" data-link="inicio">Início</a>
+            <a href="clientes.html" data-link="clientes">Clientes</a>
+            <a href="servicos.html" data-link="servicos">Serviços</a>
+            <a href="agenda.html" data-link="agenda">Agenda</a>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <section class="cabecalho-pagina">
+            <div>
+                <p class="subtitulo">RELACIONAMENTO</p>
+                <h1>Clientes</h1>
+                <p>Consulte e organize as informações dos clientes do salão.</p>
+            </div>
+
+            <span class="etiqueta" id="contadorClientes">
+                0 clientes
+            </span>
+        </section>
+
+        <section class="grade-gerenciamento">
+
+            <div class="painel painel-formulario">
+                <p class="subtitulo">NOVO REGISTRO</p>
+                <h2>Cadastrar cliente</h2>
+
+                <form id="formCliente" class="formulario">
+
+                    <div class="campo">
+                        <label for="nomeCliente">Nome completo</label>
+                        <input
+                            type="text"
+                            id="nomeCliente"
+                            name="nome"
+                            placeholder="Nome do cliente"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="telefoneCliente">Telefone</label>
+                        <input
+                            type="tel"
+                            id="telefoneCliente"
+                            name="telefone"
+                            placeholder="(00) 00000-0000"
+                            required
+                        >
+                    </div>
+
+                    <div class="campo">
+                        <label for="emailCliente">E-mail</label>
+                        <input
+                            type="email"
+                            id="emailCliente"
+                            name="email"
+                            placeholder="cliente@email.com"
+                        >
+                    </div>
+
+                    <button class="botao-principal" type="submit">
+                        Salvar cliente
+                    </button>
+
+                    <p id="mensagemCliente" class="mensagem" role="status"></p>
+
+                </form>
+            </div>
+
+            <div class="painel">
+
+                <div class="titulo-secao">
+                    <div>
+                        <p class="subtitulo">CADASTRO</p>
+                        <h2>Clientes cadastrados</h2>
+                    </div>
+                </div>
+
+                <div class="campo campo-busca busca-tabela">
+                    <label for="buscarCliente">Buscar cliente</label>
+                    <input
+                        type="search"
+                        id="buscarCliente"
+                        placeholder="Pesquisar por nome, telefone ou e-mail..."
+                    >
+                </div>
+
+                <div class="tabela-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nome</th>
+                                <th>Telefone</th>
+                                <th>E-mail</th>
+                                <th>Ação</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="tabelaClientes">
+                            <tr>
+                                <td colspan="4" class="estado-vazio">
+                                    Carregando clientes...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+    <footer class="rodape">Glow Beauty · Clientes</footer>
+
+</body>
+</html>
