@@ -1,3 +1,4 @@
+
 # Glow Beauty — Sistema de Agendamento para Salão de Beleza
 
 ## 1. Sobre o projeto
@@ -137,8 +138,8 @@ Nunca publique senhas, tokens ou credenciais reais no GitHub.
 
 ## 10. Links públicos
 
-- Repositório GitHub: [INSERIR LINK]
-- Front-end publicado: [INSERIR LINK QUANDO DISPONÍVEL]
+- Repositório GitHub: https://github.com/KlintBzl/TCC.git
+- Front-end publicado: https://klintbzl.github.io/TCC/
 - API publicada: [INSERIR LINK QUANDO DISPONÍVEL]
 - Verificação da API: [INSERIR LINK DA ROTA DE SAÚDE, QUANDO DISPONÍVEL]
 
