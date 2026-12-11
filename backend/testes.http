@@ -1,0 +1,725 @@
+
+### 1. Cadastrar agendamento
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-10T10:00:00",
+  "data_hora_fim": "2026-12-10T11:00:00",
+  "status": "agendado",
+  "observacoes": "Primeiro agendamento de teste"
+}
+
+### 2. Listar agendamentos
+GET http://localhost:3000/agendamentos
+
+### 3. Buscar por ID
+GET http://localhost:3000/agendamentos/1
+
+### 4. Atualizar agendamento
+PUT http://localhost:3000/agendamentos/1
+Content-Type: application/json
+
+{
+  "status": "confirmado",
+  "observacoes": "Agendamento confirmado pelo cliente"
+}
+
+### 5. Excluir agendamento
+DELETE http://localhost:3000/agendamentos/1
+
+
+### 6. Testar conflito - primeiro agendamento
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T10:00:00",
+  "data_hora_fim": "2026-12-11T11:00:00",
+  "status": "agendado",
+  "observacoes": "Teste de conflito de horário"
+}
+
+
+
+### 7. Testar conflito - mesmo horário
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T10:00:00",
+  "data_hora_fim": "2026-12-11T11:00:00",
+  "status": "agendado",
+  "observacoes": "Segundo agendamento no mesmo horário"
+}
+
+
+
+### 8. Testar conflito - horários sobrepostos
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T10:30:00",
+  "data_hora_fim": "2026-12-11T11:30:00",
+  "status": "agendado",
+  "observacoes": "Teste de horários sobrepostos"
+}
+
+
+### 9. Testar horários consecutivos
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T11:00:00",
+  "data_hora_fim": "2026-12-11T12:00:00",
+  "status": "agendado",
+  "observacoes": "Teste de horário consecutivo"
+}
+
+### 10. Testar data final anterior à inicial
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T12:00:00",
+  "data_hora_fim": "2026-12-12T11:00:00",
+  "status": "agendado",
+  "observacoes": "Teste de data inválida"
+}
+
+
+### 11. Testar conflito ao atualizar
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_inicio": "2026-12-11T10:00:00",
+  "data_hora_fim": "2026-12-11T11:00:00"
+}
+
+
+### 12. Conferir agendamento após tentativa de atualização
+GET http://localhost:3000/agendamentos/3
+
+
+### 13. Listar agendamentos por dia
+GET http://localhost:3000/agendamentos/dia?data=2026-12-11
+
+
+### 14. Listar agendamentos por semana
+GET http://localhost:3000/agendamentos/semana?data=2026-12-11
+
+
+### 15. Cadastrar cliente
+POST http://localhost:3000/clientes
+Content-Type: application/json
+
+{
+  "nome": "Maria Teste",
+  "telefone": "51988887777",
+  "email": "maria.teste@email.com"
+}
+
+
+### 16. Listar clientes
+GET http://localhost:3000/clientes
+
+
+### 17. Buscar cliente por ID
+GET http://localhost:3000/clientes/2
+
+
+### 18. Atualizar cliente
+PUT http://localhost:3000/clientes/2
+Content-Type: application/json
+
+{
+  "nome": "Maria Teste Atualizada",
+  "telefone": "51988887777",
+  "email": "maria.atualizada@email.com"
+}
+
+
+
+### 19. Excluir cliente
+DELETE http://localhost:3000/clientes/2
+
+
+### 20. Verificar clientes após exclusão
+GET http://localhost:3000/clientes
+
+
+### 21. Cadastrar serviço
+POST http://localhost:3000/servicos
+Content-Type: application/json
+
+{
+  "nome": "Manicure",
+  "descricao": "Cuidados e esmaltação das unhas",
+  "preco": "50.00",
+  "duracao_minutos": 60,
+  "ativo": true
+}
+
+
+### 22. Listar serviços
+GET http://localhost:3000/servicos
+
+
+
+### 23. Buscar serviço por ID
+GET http://localhost:3000/servicos/3
+
+
+
+### 24. Atualizar serviço
+PUT http://localhost:3000/servicos/3
+Content-Type: application/json
+
+{
+  "nome": "Manicure",
+  "descricao": "Manicure completa com esmaltação",
+  "preco": "55.00",
+  "duracao_minutos": 70,
+  "ativo": true
+}
+
+
+### 25. Excluir serviço
+DELETE http://localhost:3000/servicos/3
+
+
+### 26. Conferir serviços após tentativa de exclusão
+GET http://localhost:3000/servicos
+
+
+### 27. Cadastrar serviço temporário para teste de exclusão
+POST http://localhost:3000/servicos
+Content-Type: application/json
+
+{
+  "nome": "Serviço Temporário",
+  "descricao": "Cadastro para testar exclusão",
+  "preco": "10.00",
+  "duracao_minutos": 15,
+  "ativo": true
+}
+
+
+### 28. Excluir serviço temporário
+DELETE http://localhost:3000/servicos/4
+
+
+### 29. Conferir serviços após exclusão
+GET http://localhost:3000/servicos
+
+
+### 30.Teste de conflito de horário
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T13:30:00.000Z",
+  "data_hora_fim": "2026-12-11T14:30:00.000Z",
+  "observacoes": "Teste de conflito"
+}
+
+
+### TESTE 31 - Impedir agendamento com horário final anterior ao inicial
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-11T16:00:00.000Z",
+  "data_hora_fim": "2026-12-11T15:00:00.000Z",
+  "observacoes": "Teste de horário inválido"
+}
+
+
+### TESTE 32 - Atualizar agendamento para horário disponível
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_inicio": "2026-12-11T16:00:00.000Z",
+  "data_hora_fim": "2026-12-11T17:00:00.000Z",
+  "observacoes": "Agendamento atualizado para horário disponível"
+}
+
+
+### TESTE 33 - Conferir agendamento atualizado
+GET http://localhost:3000/agendamentos/3
+
+
+
+### TESTE 34 - Impedir atualização com horário final anterior ao inicial
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_inicio": "2026-12-11T18:00:00.000Z",
+  "data_hora_fim": "2026-12-11T17:00:00.000Z"
+}
+
+
+
+### TESTE 35 - Conferir agendamento após atualização inválida
+GET http://localhost:3000/agendamentos/3
+
+
+
+### TESTE 36 - Impedir agendamento com cliente inexistente
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 9999
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T10:00:00.000Z",
+  "data_hora_fim": "2026-12-12T11:00:00.000Z",
+  "observacoes": "Teste com cliente inexistente"
+}
+
+
+
+### TESTE 37 - Impedir agendamento com serviço inexistente
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 9999
+  },
+  "data_hora_inicio": "2026-12-12T11:00:00.000Z",
+  "data_hora_fim": "2026-12-12T12:00:00.000Z",
+  "observacoes": "Teste com serviço inexistente"
+}
+
+
+
+### TESTE 38 - Impedir atualização com cliente inexistente
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 9999
+  }
+}
+
+
+
+### TESTE 39 - Impedir atualização com serviço inexistente
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "servico": {
+    "id": 9999
+  }
+}
+
+
+
+### TESTE 40 - Conferir agendamento após atualização inválida
+GET http://localhost:3000/agendamentos/3
+
+
+
+### TESTE 41 - Impedir atualização de agendamento inexistente
+PUT http://localhost:3000/agendamentos/9999
+Content-Type: application/json
+
+{
+  "observacoes": "Tentativa de atualizar agendamento inexistente"
+}
+
+
+### TESTE 42 - Impedir exclusão de agendamento inexistente
+DELETE http://localhost:3000/agendamentos/9999
+
+
+### TESTE 43 - Impedir agendamento com ID de cliente inválido
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": -1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T13:00:00.000Z",
+  "data_hora_fim": "2026-12-12T14:00:00.000Z",
+  "observacoes": "Teste com ID inválido"
+}
+
+
+### TESTE 44 - Impedir agendamento com ID de serviço inválido
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": -1
+  },
+  "data_hora_inicio": "2026-12-12T14:00:00.000Z",
+  "data_hora_fim": "2026-12-12T15:00:00.000Z",
+  "observacoes": "Teste com ID de serviço inválido"
+}
+
+
+
+### TESTE 45 - Impedir agendamento sem cliente
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T15:00:00.000Z",
+  "data_hora_fim": "2026-12-12T16:00:00.000Z",
+  "observacoes": "Teste sem informar cliente"
+}
+
+
+
+### TESTE 46 - Impedir agendamento sem serviço
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T16:00:00.000Z",
+  "data_hora_fim": "2026-12-12T17:00:00.000Z",
+  "observacoes": "Teste sem informar serviço"
+}
+
+
+### TESTE 47 - Impedir agendamento sem data e hora inicial
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_fim": "2026-12-12T18:00:00.000Z",
+  "observacoes": "Teste sem horário inicial"
+}
+
+
+### TESTE 48 - Impedir agendamento sem data e hora final
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T18:00:00.000Z",
+  "observacoes": "Teste sem horário final"
+}
+
+
+### TESTE 49 - Impedir agendamento com data inválida
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "12/12/2026 10:00",
+  "data_hora_fim": "2026-12-12T11:00:00.000Z",
+  "observacoes": "Teste com formato de data inválido"
+}
+
+
+### TESTE 50 - Impedir agendamento com data final inválida
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-12T10:00:00.000Z",
+  "data_hora_fim": "12/12/2026 11:00",
+  "observacoes": "Teste com formato de data final inválido"
+}
+
+
+### TESTE 51 - Impedir atualização sem informar campos
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{}
+
+
+### TESTE 52 - Atualizar somente as observações
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "observacoes": "Teste de atualização parcial"
+}
+
+
+### TESTE 53 - Atualizar somente o status
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "status": "confirmado"
+}
+
+
+
+### TESTE 54 - Impedir atualização com status inválido
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "status": "em andamento"
+}
+
+
+
+### TESTE 55 - Conferir status após atualização inválida
+GET http://localhost:3000/agendamentos/3
+
+
+
+### TESTE 56 - Impedir atualização com ID de cliente negativo
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": -1
+  }
+}
+
+
+
+### TESTE 57 - Impedir atualização com ID de serviço negativo
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "servico": {
+    "id": -1
+  }
+}
+
+
+
+### TESTE 58 - Impedir atualização com data inicial inválida
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_inicio": "12/12/2026 10:00"
+}
+
+
+### TESTE 59 - Impedir atualização com data final inválida
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_fim": "12/12/2026 11:00"
+}
+
+
+### TESTE 60 - Conferir agendamento após datas inválidas
+GET http://localhost:3000/agendamentos/3
+
+
+### TESTE 61 - Atualizar agendamento para horário ocupado
+PUT http://localhost:3000/agendamentos/3
+Content-Type: application/json
+
+{
+  "data_hora_inicio": "2026-12-11T13:00:00.000Z",
+  "data_hora_fim": "2026-12-11T14:00:00.000Z"
+}
+
+
+### TESTE 62 - Conferir dados após atualização conflitante
+GET http://localhost:3000/agendamentos/3
+
+
+
+### TESTE 63 - Criar agendamento com status inválido
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-15T10:00:00.000Z",
+  "data_hora_fim": "2026-12-15T11:00:00.000Z",
+  "status": "em andamento",
+  "observacoes": "Teste de status inválido"
+}
+
+
+
+### TESTE 64 - Criar agendamento sem informar status
+POST http://localhost:3000/agendamentos
+Content-Type: application/json
+
+{
+  "cliente": {
+    "id": 1
+  },
+  "servico": {
+    "id": 1
+  },
+  "data_hora_inicio": "2026-12-15T15:00:00.000Z",
+  "data_hora_fim": "2026-12-15T16:00:00.000Z",
+  "observacoes": "Teste de status padrão"
+}
+
+
+### TESTE 65 - Consultar agendamento criado sem status
+GET http://localhost:3000/agendamentos/5
+
+
+
+### TESTE 66 - Atualizar status para cancelado
+PUT http://localhost:3000/agendamentos/5
+Content-Type: application/json
+
+{
+  "status": "cancelado"
+}
+
+
+
+### TESTE 67 - Consultar agendamento cancelado
+GET http://localhost:3000/agendamentos/5
+
+
+
+### TESTE 68 - Listar todos os agendamentos
+GET http://localhost:3000/agendamentos
+
+
+### TESTE 69 - Listar agendamentos do dia 15/12/2026
+GET http://localhost:3000/agendamentos/dia?data=2026-12-15
+
+
+### TESTE 70 - Listar agendamentos da semana
+GET http://localhost:3000/agendamentos/semana?data=2026-12-15
+
+
+### TESTE 71 - Consultar semana usando outra data
+GET http://localhost:3000/agendamentos/semana?data=2026-12-16
+
+
+### TESTE 72 - Consultar agendamentos com data inválida
+GET http://localhost:3000/agendamentos/dia?data=15-12-2026
+
+
+### TESTE 73 - Consultar semana com data inválida
+GET http://localhost:3000/agendamentos/semana?data=15-12-2026
+
+
+### TESTE 74 - Consultar agendamentos sem informar data
+GET http://localhost:3000/agendamentos/dia
+
+
+
+### TESTE 75 - Consultar semana sem informar data
+GET http://localhost:3000/agendamentos/semana
+
+
+### TESTE 76 - Consultar dia sem agendamentos
+GET http://localhost:3000/agendamentos/dia?data=2027-01-20
+
+
+### TESTE 77 - Consultar semana sem agendamentos
+GET http://localhost:3000/agendamentos/semana?data=2027-01-20
