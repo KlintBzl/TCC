@@ -77,6 +77,9 @@ export class AgendamentosService {
       })
       .andWhere('agendamento.data_hora_fim > :inicio', {
         inicio,
+      })
+      .andWhere('agendamento.status != :cancelado', {
+        cancelado: 'cancelado',
       });
 
     if (ignorarId !== undefined) {
