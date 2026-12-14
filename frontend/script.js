@@ -991,7 +991,7 @@ function criarItemAgendamento(agendamento) {
 
     observacoes.className = "observacoes-compromisso";
     observacoes.textContent =
-        `Observações: ${agendamento.observacoes}`;
+        ` Observações: ${agendamento.observacoes}`;
 
     detalhe.appendChild(observacoes);
 }
