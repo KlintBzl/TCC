@@ -1,131 +1,62 @@
-/*
- * GLOW BEAUTY - JavaScript do frontend
- *
- * Compromissos: preparados para a API NestJS em /compromissos.
- * Clientes e serviços: CRUD de interface usando localStorage enquanto
- * o backend não disponibilizar e documentar suas rotas.
- *
- * Para publicar o frontend, substitua API_BASE_URL pela URL HTTPS pública
- * do backend.
- */
+// ========================================
+// GLOW BEAUTY - INTEGRAÇÃO COM A API NESTJS
+// ========================================
 
-const API_BASE_URL = "http://localhost:3000";
-const API_COMPROMISSOS = `${API_BASE_URL}/compromissos`;
+// Para testar localmente, mantenha http://localhost:3000.
+// Quando publicar o backend, substitua pela URL pública da API.
+const API_BASE_URL = "https://glow-beauty-api-cnp6.onrender.com";
 
-const DADOS_INICIAIS = {
-    clientes: [
-        {
-            id: 1,
-            nome: "Ana Souza",
-            telefone: "(51) 99999-1111",
-            email: "ana@email.com"
-        },
-        {
-            id: 2,
-            nome: "Beatriz Lima",
-            telefone: "(51) 98888-2222",
-            email: "beatriz@email.com"
-        }
-    ],
-
-    servicos: [
-        {
-            id: 1,
-            nome: "Manicure",
-            descricao: "Cuidados e esmaltação das unhas",
-            duracao: 60,
-            preco: 35
-        },
-        {
-            id: 2,
-            nome: "Escova",
-            descricao: "Escova e finalização dos cabelos",
-            duracao: 45,
-            preco: 50
-        }
-    ]
+const API = {
+    clientes: `${API_BASE_URL}/clientes`,
+    servicos: `${API_BASE_URL}/servicos`,
+    agendamentos: `${API_BASE_URL}/agendamentos`,
 };
 
+let clientes = [];
+let servicos = [];
+let agendamentos = [];
+
+let clienteEmEdicao = null;
+let servicoEmEdicao = null;
 
 // ========================================
-// DADOS LOCAIS
+// FUNÇÕES GERAIS
 // ========================================
 
-function lerDados(chave) {
-    try {
-        const salvo = localStorage.getItem(`glowBeauty_${chave}`);
+function extrairMensagemErro(resultado) {
+    if (!resultado) return "O servidor retornou um erro.";
 
-        if (salvo !== null) {
-            const dados = JSON.parse(salvo);
-            return Array.isArray(dados) ? dados : [];
-        }
-
-        const iniciais = DADOS_INICIAIS[chave] || [];
-
-        localStorage.setItem(
-            `glowBeauty_${chave}`,
-            JSON.stringify(iniciais)
-        );
-
-        return [...iniciais];
-
-    } catch (erro) {
-        console.error(`Erro ao ler ${chave} do navegador:`, erro);
-        return [];
+    if (Array.isArray(resultado.message)) {
+        return resultado.message.join(" ");
     }
+
+    if (typeof resultado.message === "string") {
+        return resultado.message;
+    }
+
+    if (typeof resultado.mensagem === "string") {
+        return resultado.mensagem;
+    }
+
+    if (resultado.erros?.fieldErrors) {
+        return Object.values(resultado.erros.fieldErrors)
+            .flat()
+            .join(" ");
+    }
+
+    if (resultado.erros?.formErrors?.length) {
+        return resultado.erros.formErrors.join(" ");
+    }
+
+    return "Não foi possível concluir a operação.";
 }
-
-
-function salvarDados(chave, dados) {
-    try {
-        localStorage.setItem(
-            `glowBeauty_${chave}`,
-            JSON.stringify(dados)
-        );
-
-        return true;
-
-    } catch (erro) {
-        console.error(`Erro ao salvar ${chave}:`, erro);
-        return false;
-    }
-}
-
-
-let clientes = lerDados("clientes");
-let servicos = lerDados("servicos");
-let compromissos = [];
-
-let editandoClienteId = null;
-let editandoServicoId = null;
-let editandoCompromissoId = null;
-
-const paginaAtual = document.body.dataset.page;
-
-
-// ========================================
-// MENU DE NAVEGAÇÃO
-// ========================================
-
-document.querySelectorAll("[data-link]").forEach(link => {
-    if (link.dataset.link === paginaAtual) {
-        link.classList.add("ativo");
-        link.setAttribute("aria-current", "page");
-    }
-});
-
-
-// ========================================
-// CONEXÃO COM A API NESTJS
-// ========================================
 
 async function requisicaoAPI(url, metodo = "GET", dados = null) {
-
     const configuracao = {
         method: metodo,
         headers: {
-            Accept: "application/json"
-        }
+            Accept: "application/json",
+        },
     };
 
     if (dados !== null) {
@@ -137,10 +68,9 @@ async function requisicaoAPI(url, metodo = "GET", dados = null) {
 
     try {
         resposta = await fetch(url, configuracao);
-
     } catch (erro) {
         throw new Error(
-            "Não foi possível conectar ao backend. Confira se a API está ligada e se a URL está correta."
+            "Não foi possível conectar à API. Verifique se o backend está ligado e se o endereço da API está correto."
         );
     }
 
@@ -149,244 +79,271 @@ async function requisicaoAPI(url, metodo = "GET", dados = null) {
     }
 
     const texto = await resposta.text();
-
     let resultado = null;
 
-    if (texto.trim()) {
+    if (texto) {
         try {
             resultado = JSON.parse(texto);
+        } catch (erro) {
+            if (!resposta.ok) {
+                throw new Error(`Erro HTTP ${resposta.status}: ${texto}`);
+            }
 
-        } catch {
-            console.error("Resposta que não é JSON:", texto);
-
-            throw new Error(
-                `A API retornou uma resposta inválida (HTTP ${resposta.status}).`
-            );
+            throw new Error("A API respondeu em um formato que não é JSON.");
         }
     }
 
     if (!resposta.ok) {
-
-        const detalhe =
-            resultado?.message ||
-            resultado?.mensagem;
-
-        if (resposta.status === 404) {
-            throw new Error(
-                "Rota /compromissos não encontrada (404). O módulo e o controller precisam estar registrados no NestJS."
-            );
-        }
-
         throw new Error(
-            detalhe || `A API respondeu com erro HTTP ${resposta.status}.`
+            extrairMensagemErro(resultado) || `Erro HTTP ${resposta.status}.`
         );
     }
 
     return resultado;
 }
 
+function extrairLista(resultado, propriedades = []) {
+    if (Array.isArray(resultado)) return resultado;
 
-// ========================================
-// IDENTIFICAR LISTA DA RESPOSTA DA API
-// ========================================
-
-function extrairLista(resultado) {
-
-    if (Array.isArray(resultado)) {
-        return resultado;
+    for (const propriedade of propriedades) {
+        if (Array.isArray(resultado?.[propriedade])) {
+            return resultado[propriedade];
+        }
     }
 
-    if (Array.isArray(resultado?.compromissos)) {
-        return resultado.compromissos;
-    }
-
-    if (Array.isArray(resultado?.data)) {
-        return resultado.data;
-    }
-
-    if (Array.isArray(resultado?.items)) {
-        return resultado.items;
-    }
+    if (Array.isArray(resultado?.data)) return resultado.data;
+    if (Array.isArray(resultado?.items)) return resultado.items;
 
     return [];
 }
 
+function mostrarMensagem(elementoId, texto, tipo = "sucesso") {
+    const elemento = document.getElementById(elementoId);
 
-function obterIdCompromisso(item) {
-    return item?.id ??
-        item?.id_compromisso ??
-        item?.idCompromisso;
-}
-
-
-// ========================================
-// CARREGAR COMPROMISSOS
-// ========================================
-
-async function carregarCompromissos() {
-
-    if (paginaAtual !== "inicio" && paginaAtual !== "agenda") {
-        return;
-    }
-
-    try {
-
-        const resultado = await requisicaoAPI(API_COMPROMISSOS);
-
-        compromissos = extrairLista(resultado);
-
-        atualizarResumo();
-        renderizarAgenda();
-        renderizarResumoAgenda();
-        preencherSelectsAgendamento();
-
-        mostrarMensagem(
-            "mensagemCompromisso",
-            "",
-            "sucesso"
-        );
-
-    } catch (erro) {
-
-        console.error("Falha ao carregar compromissos:", erro);
-
-        compromissos = [];
-
-        atualizarResumo();
-        renderizarAgenda();
-        renderizarResumoAgenda();
-
-        mostrarMensagem(
-            "mensagemCompromisso",
-            erro.message,
-            "erro"
-        );
-
-        const aviso = document.getElementById("avisoApi");
-
-        if (aviso) {
-            aviso.textContent = erro.message;
-        }
-    }
-}
-
-
-// ========================================
-// MENSAGENS DO SISTEMA
-// ========================================
-
-function mostrarMensagem(id, texto, tipo = "sucesso") {
-
-    const elemento = document.getElementById(id);
-
-    if (!elemento) {
-        return;
-    }
+    if (!elemento) return;
 
     elemento.textContent = texto;
-    elemento.className = `mensagem ${tipo}`;
+    elemento.style.color = tipo === "erro" ? "#b00020" : "#267a42";
 }
 
+function limparMensagem(elementoId) {
+    const elemento = document.getElementById(elementoId);
 
-// ========================================
-// FORMATAR DATA E HORA
-// ========================================
-
-function obterDataInicio(compromisso) {
-    return compromisso.data_inicio ||
-           compromisso.dataInicio ||
-           compromisso.data_agendamento ||
-           compromisso.dataAgendamento ||
-           compromisso.data ||
-           "";
+    if (elemento) elemento.textContent = "";
 }
 
-function obterDataFim(compromisso) {
-    return compromisso.data_fim ||
-           compromisso.dataFim ||
-           "";
+function criarBotao(texto, classe, acao) {
+    const botao = document.createElement("button");
+
+    botao.type = "button";
+    botao.className = classe;
+    botao.textContent = texto;
+
+    botao.addEventListener("click", acao);
+
+    return botao;
 }
 
-function formatarData(valor) {
+function configurarBotaoCancelar(formulario, id, acao) {
+    let botao = document.getElementById(id);
+
+    if (!botao) {
+        botao = document.createElement("button");
+        botao.id = id;
+        botao.type = "button";
+        botao.className = "botao-secundario";
+        botao.textContent = "Cancelar edição";
+        botao.hidden = true;
+
+        formulario.appendChild(botao);
+    }
+
+    botao.addEventListener("click", acao);
+
+    return botao;
+}
+
+function formatarDataHora(valor) {
     if (!valor) return "Data não informada";
 
-    const partes = String(valor).match(/^(\d{4})-(\d{2})-(\d{2})/);
+    const data = new Date(valor);
 
-    if (partes) {
-        return `${partes[3]}/${partes[2]}/${partes[1]}`;
-    }
+    if (Number.isNaN(data.getTime())) return String(valor);
 
-    return "Data não disponível";
+    return data.toLocaleString("pt-BR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        hour: "2-digit",
+        minute: "2-digit",
+    });
 }
 
-function formatarHorario(valor) {
-    if (!valor) return "Horário não informado";
-
-    const partes = String(valor).match(/[T ](\d{2}):(\d{2})/);
-
-    if (partes) {
-        return `${partes[1]}:${partes[2]}`;
-    }
-
-    return "Horário não disponível";
-}
-
-
-function paraInputDateTime(valor) {
-
-    if (!valor) {
-        return "";
-    }
+function dataLocalISO(valor) {
+    if (!valor) return "";
 
     const data = new Date(valor);
 
-    if (Number.isNaN(data.getTime())) {
-        return String(valor).slice(0, 16);
-    }
+    if (Number.isNaN(data.getTime())) return "";
 
-    const pad = numero => String(numero).padStart(2, "0");
+    const ano = data.getFullYear();
+    const mes = String(data.getMonth() + 1).padStart(2, "0");
+    const dia = String(data.getDate()).padStart(2, "0");
 
-    return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${pad(data.getHours())}:${pad(data.getMinutes())}`;
+    return `${ano}-${mes}-${dia}`;
 }
 
+function formatarMoeda(valor) {
+    const numero = Number(valor);
 
-function converterLocalParaAPI(valor) {
+    if (!Number.isFinite(numero)) return "R$ 0,00";
 
-    // O campo datetime-local não inclui segundos nem fuso horário.
-    return valor.length === 16 ? `${valor}:00` : valor;
+    return numero.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL",
+    });
 }
 
+function traduzirStatus(status) {
+    const nomes = {
+        agendado: "Agendado",
+        pendente: "Pendente",
+        confirmado: "Confirmado",
+        cancelado: "Cancelado",
+        concluido: "Concluído",
+    };
 
-function somarMinutosLocal(valor, minutos) {
-
-    const data = new Date(valor);
-
-    if (Number.isNaN(data.getTime())) {
-        return "";
-    }
-
-    data.setMinutes(data.getMinutes() + Number(minutos || 0));
-
-    const pad = numero => String(numero).padStart(2, "0");
-
-    return `${data.getFullYear()}-${pad(data.getMonth() + 1)}-${pad(data.getDate())}T${pad(data.getHours())}:${pad(data.getMinutes())}`;
+    return nomes[status] || status || "Sem status";
 }
-
 
 // ========================================
-// ATUALIZAR RESUMO DA PÁGINA INICIAL
+// MENU ATIVO
+// ========================================
+
+const paginaAtual = document.body.dataset.page;
+
+document.querySelectorAll("[data-link]").forEach(link => {
+    if (link.dataset.link === paginaAtual) {
+        link.classList.add("ativo");
+        link.setAttribute("aria-current", "page");
+    }
+});
+
+// ========================================
+// CARREGAR DADOS DO BACKEND
+// ========================================
+
+async function carregarClientes() {
+    try {
+        const resultado = await requisicaoAPI(API.clientes);
+
+        clientes = extrairLista(resultado, ["clientes"]);
+        preencherClientesAgenda();
+
+        renderizarClientes(
+            document.getElementById("buscarCliente")?.value || ""
+        );
+
+        atualizarResumo();
+
+    } catch (erro) {
+        console.error("Erro ao carregar clientes:", erro);
+
+        const corpo = document.getElementById("tabelaClientes");
+
+        if (corpo) {
+            corpo.replaceChildren();
+
+            const linha = corpo.insertRow();
+            const celula = linha.insertCell();
+
+            celula.colSpan = 4;
+            celula.className = "estado-vazio";
+            celula.textContent = erro.message;
+        }
+
+        mostrarMensagem("mensagemCliente", erro.message, "erro");
+
+        throw erro;
+    }
+}
+
+async function carregarServicos() {
+    try {
+        const resultado = await requisicaoAPI(API.servicos);
+
+        servicos = extrairLista(resultado, ["servicos"]);
+
+        preencherServicosAgenda();
+
+        renderizarServicos(
+            document.getElementById("buscarServico")?.value || ""
+        );
+
+        atualizarResumo();
+
+    } catch (erro) {
+        console.error("Erro ao carregar serviços:", erro);
+
+        const corpo = document.getElementById("tabelaServicos");
+
+        if (corpo) {
+            corpo.replaceChildren();
+
+            const linha = corpo.insertRow();
+            const celula = linha.insertCell();
+
+            celula.colSpan = 4;
+            celula.className = "estado-vazio";
+            celula.textContent = erro.message;
+        }
+
+        mostrarMensagem("mensagemServico", erro.message, "erro");
+
+        throw erro;
+    }
+}
+
+async function carregarAgendamentos() {
+    try {
+        const resultado = await requisicaoAPI(API.agendamentos);
+
+        agendamentos = extrairLista(resultado, ["agendamentos"]);
+
+        renderizarAgenda();
+        renderizarResumoAgenda();
+        atualizarResumo();
+
+    } catch (erro) {
+        console.error("Erro ao carregar agendamentos:", erro);
+
+        const listaAgenda = document.getElementById("listaAgenda");
+        const resumoAgenda = document.getElementById("resumoAgenda");
+
+        if (listaAgenda) {
+            listaAgenda.textContent =
+                `Não foi possível carregar a agenda: ${erro.message}`;
+        }
+
+        if (resumoAgenda) {
+            resumoAgenda.textContent =
+                "Não foi possível carregar os agendamentos.";
+        }
+
+        atualizarResumo();
+
+        throw erro;
+    }
+}
+
+// ========================================
+// RESUMO DA PÁGINA INICIAL
 // ========================================
 
 function atualizarResumo() {
-
-    const totalClientes =
-        document.getElementById("totalClientes");
-
-    const totalServicos =
-        document.getElementById("totalServicos");
-
-    const totalAgendamentos =
-        document.getElementById("totalAgendamentos");
+    const totalClientes = document.getElementById("totalClientes");
+    const totalServicos = document.getElementById("totalServicos");
+    const totalAgendamentos = document.getElementById("totalAgendamentos");
 
     if (totalClientes) {
         totalClientes.textContent = clientes.length;
@@ -397,687 +354,606 @@ function atualizarResumo() {
     }
 
     if (totalAgendamentos) {
-        totalAgendamentos.textContent = compromissos.length;
+        totalAgendamentos.textContent = agendamentos.length;
     }
 }
 
-
 // ========================================
-// PREENCHER CLIENTES E SERVIÇOS NA AGENDA
+// CLIENTES - LISTAR E PESQUISAR
 // ========================================
 
-function preencherSelectsAgendamento() {
+function renderizarClientes(filtro = "") {
+    const corpo = document.getElementById("tabelaClientes");
 
-    const selectCliente =
-        document.getElementById("clienteCompromisso");
+    if (!corpo) return;
 
-    const selectServico =
-        document.getElementById("servicoCompromisso");
+    corpo.replaceChildren();
 
-    if (!selectCliente || !selectServico) {
-        return;
-    }
+    const termo = filtro.trim().toLowerCase();
 
-    const clienteSelecionado = selectCliente.value;
-    const servicoSelecionado = selectServico.value;
+    const filtrados = clientes.filter(cliente => {
+        const dados = `
+            ${cliente.nome || ""}
+            ${cliente.telefone || ""}
+            ${cliente.email || ""}
+        `.toLowerCase();
 
-    selectCliente.replaceChildren(
-        new Option("Selecione um cliente", "")
-    );
-
-    clientes.forEach(cliente => {
-        selectCliente.add(
-            new Option(cliente.nome, String(cliente.id))
-        );
+        return dados.includes(termo);
     });
 
-    selectServico.replaceChildren(
-        new Option("Selecione um serviço", "")
-    );
-
-    servicos.forEach(servico => {
-        selectServico.add(
-            new Option(
-                `${servico.nome} (${servico.duracao} min)`,
-                String(servico.id)
-            )
-        );
-    });
-
-    if (
-        clientes.some(
-            item => String(item.id) === clienteSelecionado
-        )
-    ) {
-        selectCliente.value = clienteSelecionado;
-    }
-
-    if (
-        servicos.some(
-            item => String(item.id) === servicoSelecionado
-        )
-    ) {
-        selectServico.value = servicoSelecionado;
-    }
-
-    atualizarPrevisaoTermino();
-}
-
-
-// ========================================
-// CALCULAR PREVISÃO DE TÉRMINO
-// ========================================
-
-function atualizarPrevisaoTermino() {
-
-    const campoInicio =
-        document.getElementById("dataInicioCompromisso");
-
-    const campoServico =
-        document.getElementById("servicoCompromisso");
-
-    const campoFim =
-        document.getElementById("fimCompromisso");
-
-    if (!campoInicio || !campoServico || !campoFim) {
-        return;
-    }
-
-    const servico = servicos.find(
-        item => String(item.id) === campoServico.value
-    );
-
-    if (!campoInicio.value || !servico) {
-        campoFim.value = "";
-        return;
-    }
-
-    const fim = somarMinutosLocal(
-        campoInicio.value,
-        servico.duracao
-    );
-
-    campoFim.value = fim
-        ? formatarDataHora(fim)
-        : "";
-}
-
-
-// ========================================
-// IDENTIFICAR CLIENTE E SERVIÇO
-// ========================================
-
-function tituloCompromisso(cliente, servico) {
-    return `${cliente.nome} — ${servico.nome}`;
-}
-
-
-function obterNomeCliente(compromisso) {
-
-    if (typeof compromisso?.cliente === "string") {
-        return compromisso.cliente;
-    }
-
-    return compromisso?.cliente?.nome ||
-        compromisso?.nome_cliente ||
-        compromisso?.cliente_nome ||
-        "";
-}
-
-
-function obterNomeServico(compromisso) {
-
-    if (typeof compromisso?.servico === "string") {
-        return compromisso.servico;
-    }
-
-    return compromisso?.servico?.nome ||
-        compromisso?.nome_servico ||
-        compromisso?.servico_nome ||
-        "";
-}
-
-
-// ========================================
-// CRIAR CARTÃO DE COMPROMISSO
-// ========================================
-
-function criarItemCompromisso(compromisso, permitirAcoes = false) {
-
-    const item = document.createElement("article");
-    item.className = "item-compromisso";
-
-    // DATA E HORÁRIO
-    const horario = document.createElement("div");
-    horario.className = "horario-compromisso";
-
-    const data = document.createElement("strong");
-    data.textContent = formatarData(obterDataInicio(compromisso));
-
-    const hora = document.createElement("span");
-    hora.textContent = "Horário: " +
-        formatarHorario(obterDataInicio(compromisso));
-
-    horario.append(data, hora);
-
-    // INFORMAÇÕES DO CLIENTE E SERVIÇO
-    const detalhe = document.createElement("div");
-    detalhe.className = "detalhe-compromisso";
-
-    const titulo = document.createElement("strong");
-    titulo.textContent =
-        compromisso.titulo || "Compromisso";
-
-    const descricao = document.createElement("span");
-    descricao.textContent =
-        compromisso.descricao || "Sem observações";
-
-    const termino = document.createElement("span");
-    termino.textContent =
-        "Término: " + formatarHorario(obterDataFim(compromisso));
-
-    detalhe.append(titulo, descricao, termino);
-
-    const lateral = document.createElement("div");
-    lateral.className = "acoes-compromisso";
-
-    const status = document.createElement("span");
-    status.className = "status-compromisso";
-    status.textContent = "Agendado";
-
-    lateral.appendChild(status);
-
-    if (permitirAcoes) {
-
-        const id = obterIdCompromisso(compromisso);
-
-        const editar = document.createElement("button");
-        editar.type = "button";
-        editar.className = "acao-tabela";
-        editar.textContent = "Editar";
-
-        editar.addEventListener("click", () => {
-            iniciarEdicaoCompromisso(compromisso);
-        });
-
-        const excluir = document.createElement("button");
-        excluir.type = "button";
-        excluir.className = "acao-excluir";
-        excluir.textContent = "Excluir";
-
-        excluir.addEventListener("click", () => {
-            excluirCompromisso(id);
-        });
-
-        lateral.append(editar, excluir);
-    }
-
-    item.append(horario, detalhe, lateral);
-
-    return item;
-}
-
-
-// ========================================
-// MOSTRAR PRÓXIMOS COMPROMISSOS NA INICIAL
-// ========================================
-
-function renderizarResumoAgenda() {
-
-    const area = document.getElementById("resumoAgenda");
-
-    if (!area) {
-        return;
-    }
-
-    area.replaceChildren();
-
-    const proximos = [...compromissos]
-        .sort((a, b) =>
-            new Date(a.data_inicio) - new Date(b.data_inicio)
-        )
-        .slice(0, 3);
-
-    if (!proximos.length) {
-
-        const vazio = document.createElement("p");
-
-        vazio.className = "estado-vazio";
-
-        vazio.textContent =
-            "Nenhum compromisso retornado pela API.";
-
-        area.appendChild(vazio);
-
-        return;
-    }
-
-    proximos.forEach(item => {
-        area.appendChild(criarItemCompromisso(item));
-    });
-}
-
-
-// ========================================
-// LISTAR E PESQUISAR AGENDA
-// ========================================
-
-function renderizarAgenda() {
-
-    const area = document.getElementById("listaAgenda");
-
-    if (!area) {
-        return;
-    }
-
-    const busca = (
-        document.getElementById("buscarCompromisso")?.value || ""
-    )
-        .trim()
-        .toLocaleLowerCase("pt-BR");
-
-    const dataFiltro =
-        document.getElementById("filtroData")?.value || "";
-
-    const filtrados = [...compromissos]
-        .filter(item => {
-
-            const clienteNome = obterNomeCliente(item);
-            const servicoNome = obterNomeServico(item);
-
-            const texto = `
-                ${item.titulo || ""}
-                ${item.descricao || ""}
-                ${clienteNome}
-                ${servicoNome}
-            `.toLocaleLowerCase("pt-BR");
-
-            const dataItem =
-                (item.data_inicio || "").slice(0, 10);
-
-            return texto.includes(busca) &&
-                (!dataFiltro || dataItem === dataFiltro);
-        })
-        .sort((a, b) =>
-            new Date(a.data_inicio) - new Date(b.data_inicio)
-        );
-
-    area.replaceChildren();
-
-    const contador =
-        document.getElementById("contadorAgenda");
+    const contador = document.getElementById("contadorClientes");
 
     if (contador) {
-        contador.textContent =
-            `${filtrados.length} compromisso(s)`;
+        contador.textContent = `${clientes.length} cliente(s)`;
     }
 
-    if (!filtrados.length) {
+    if (filtrados.length === 0) {
+        const linha = corpo.insertRow();
+        const celula = linha.insertCell();
 
-        const vazio = document.createElement("p");
+        celula.colSpan = 4;
+        celula.className = "estado-vazio";
 
-        vazio.className = "estado-vazio";
-
-        vazio.textContent = compromissos.length
-            ? "Nenhum compromisso encontrado para este filtro."
-            : "Nenhum compromisso cadastrado na API.";
-
-        area.appendChild(vazio);
+        celula.textContent = termo
+            ? "Nenhum cliente encontrado."
+            : "Nenhum cliente cadastrado.";
 
         return;
     }
 
-    filtrados.forEach(item => {
-        area.appendChild(
-            criarItemCompromisso(item, true)
+    filtrados.forEach(cliente => {
+        const linha = corpo.insertRow();
+
+        linha.insertCell().textContent = cliente.nome || "";
+        linha.insertCell().textContent = cliente.telefone || "";
+        linha.insertCell().textContent = cliente.email || "—";
+
+        const acoes = linha.insertCell();
+
+        acoes.append(
+            criarBotao("Editar", "acao-excluir", () => {
+                iniciarEdicaoCliente(cliente);
+            }),
+            document.createTextNode(" "),
+            criarBotao("Excluir", "acao-excluir", () => {
+                excluirCliente(cliente);
+            })
         );
     });
 }
 
-
 // ========================================
-// LIMPAR FORMULÁRIO DE AGENDAMENTO
+// CLIENTES - EDITAR
 // ========================================
 
-function limparFormularioCompromisso() {
+function iniciarEdicaoCliente(cliente) {
+    const formulario = document.getElementById("formCliente");
 
-    const form =
-        document.getElementById("formCompromisso");
+    if (!formulario) return;
 
-    if (form) {
-        form.reset();
-    }
+    clienteEmEdicao = cliente.id;
 
-    editandoCompromissoId = null;
+    document.getElementById("nomeCliente").value = cliente.nome || "";
+    document.getElementById("telefoneCliente").value = cliente.telefone || "";
+    document.getElementById("emailCliente").value = cliente.email || "";
 
-    const titulo =
-        document.getElementById("tituloFormularioCompromisso");
+    formulario.querySelector('button[type="submit"]').textContent =
+        "Atualizar cliente";
 
-    const botao =
-        document.getElementById("btnSalvarCompromisso");
+    document.getElementById("cancelarEdicaoCliente").hidden = false;
 
-    const cancelar =
-        document.getElementById("btnCancelarEdicaoCompromisso");
+    mostrarMensagem(
+        "mensagemCliente",
+        `Editando: ${cliente.nome}`,
+        "sucesso"
+    );
 
-    if (titulo) {
-        titulo.textContent = "Agendar serviço";
-    }
-
-    if (botao) {
-        botao.textContent = "Salvar agendamento";
-    }
-
-    if (cancelar) {
-        cancelar.hidden = true;
-    }
-
-    atualizarPrevisaoTermino();
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
 }
 
+function cancelarEdicaoCliente() {
+    clienteEmEdicao = null;
+
+    document.getElementById("formCliente")?.reset();
+
+    const formulario = document.getElementById("formCliente");
+
+    formulario?.querySelector('button[type="submit"]')?.replaceChildren(
+        document.createTextNode("Salvar cliente")
+    );
+
+    const botaoCancelar = document.getElementById("cancelarEdicaoCliente");
+
+    if (botaoCancelar) {
+        botaoCancelar.hidden = true;
+    }
+
+    limparMensagem("mensagemCliente");
+}
 
 // ========================================
-// EDITAR COMPROMISSO
+// CLIENTES - EXCLUIR
 // ========================================
 
-function iniciarEdicaoCompromisso(compromisso) {
+async function excluirCliente(cliente) {
+    const confirmar = confirm(
+        `Deseja excluir o cliente ${cliente.nome}?`
+    );
 
-    const id = obterIdCompromisso(compromisso);
+    if (!confirmar) return;
 
-    if (id == null) {
-
-        mostrarMensagem(
-            "mensagemCompromisso",
-            "A API não retornou o identificador deste compromisso; não é possível editar.",
-            "erro"
+    try {
+        await requisicaoAPI(
+            `${API.clientes}/${cliente.id}`,
+            "DELETE"
         );
 
-        return;
-    }
+        mostrarMensagem(
+            "mensagemCliente",
+            "Cliente excluído com sucesso."
+        );
 
-    const selectCliente =
-        document.getElementById("clienteCompromisso");
-
-    const selectServico =
-        document.getElementById("servicoCompromisso");
-
-    const form =
-        document.getElementById("formCompromisso");
-
-    if (!form) {
-        return;
-    }
-
-    const nomeCli = obterNomeCliente(compromisso);
-    const nomeSer = obterNomeServico(compromisso);
-
-    let clienteId =
-        compromisso.clienteId ??
-        compromisso.cliente_id ??
-        compromisso.cliente?.id;
-
-    let servicoId =
-        compromisso.servicoId ??
-        compromisso.servico_id ??
-        compromisso.servico?.id;
-
-    if (clienteId == null && compromisso.titulo) {
-
-        const partes = compromisso.titulo.split(" — ");
-
-        if (partes.length > 1) {
-
-            const clienteEncontrado = clientes.find(
-                item => item.nome === partes[0]
-            );
-
-            if (clienteEncontrado) {
-                clienteId = clienteEncontrado.id;
-            }
-
-            const servicoEncontrado = servicos.find(
-                item => item.nome === partes.slice(1).join(" — ")
-            );
-
-            if (servicoEncontrado) {
-                servicoId = servicoEncontrado.id;
-            }
+        if (clienteEmEdicao === cliente.id) {
+            cancelarEdicaoCliente();
         }
-    }
 
-    if (clienteId == null && nomeCli) {
-        clienteId = clientes.find(
-            item => item.nome === nomeCli
-        )?.id;
-    }
+        await carregarClientes();
 
-    if (servicoId == null && nomeSer) {
-        servicoId = servicos.find(
-            item => item.nome === nomeSer
-        )?.id;
-    }
-
-    selectCliente.value =
-        clienteId == null ? "" : String(clienteId);
-
-    selectServico.value =
-        servicoId == null ? "" : String(servicoId);
-
-    document.getElementById(
-        "dataInicioCompromisso"
-    ).value = paraInputDateTime(compromisso.data_inicio);
-
-    document.getElementById(
-        "descricaoCompromisso"
-    ).value = compromisso.descricao || "";
-
-    editandoCompromissoId = id;
-
-    document.getElementById(
-        "tituloFormularioCompromisso"
-    ).textContent = "Editar agendamento";
-
-    document.getElementById(
-        "btnSalvarCompromisso"
-    ).textContent = "Salvar alterações";
-
-    document.getElementById(
-        "btnCancelarEdicaoCompromisso"
-    ).hidden = false;
-
-    atualizarPrevisaoTermino();
-
-    form.scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-
-    if (!selectCliente.value || !selectServico.value) {
-
+    } catch (erro) {
         mostrarMensagem(
-            "mensagemCompromisso",
-            "Confira os cadastros de cliente e serviço. A API precisa retornar ou manter esses dados para preencher a edição.",
+            "mensagemCliente",
+            erro.message,
             "erro"
         );
     }
 }
 
-
 // ========================================
-// CADASTRAR E ATUALIZAR COMPROMISSO
+// CLIENTES - CADASTRAR E ATUALIZAR
 // ========================================
 
-const formCompromisso =
-    document.getElementById("formCompromisso");
+const formCliente = document.getElementById("formCliente");
 
-if (formCompromisso) {
+if (formCliente) {
+    configurarBotaoCancelar(
+        formCliente,
+        "cancelarEdicaoCliente",
+        cancelarEdicaoCliente
+    );
 
-    preencherSelectsAgendamento();
-
-    document.getElementById(
-        "servicoCompromisso"
-    )?.addEventListener("change", atualizarPrevisaoTermino);
-
-    document.getElementById(
-        "dataInicioCompromisso"
-    )?.addEventListener("change", atualizarPrevisaoTermino);
-
-    document.getElementById(
-        "btnCancelarEdicaoCompromisso"
-    )?.addEventListener("click", limparFormularioCompromisso);
-
-    formCompromisso.addEventListener("submit", async evento => {
-
+    formCliente.addEventListener("submit", async evento => {
         evento.preventDefault();
 
-        const cliente = clientes.find(
-            item =>
-                String(item.id) ===
-                document.getElementById("clienteCompromisso").value
-        );
+        limparMensagem("mensagemCliente");
 
-        const servico = servicos.find(
-            item =>
-                String(item.id) ===
-                document.getElementById("servicoCompromisso").value
-        );
+        const dados = new FormData(formCliente);
 
-        const inicioLocal =
-            document.getElementById("dataInicioCompromisso").value;
+        const nome = String(dados.get("nome") || "").trim();
+        const telefone = String(dados.get("telefone") || "").trim();
+        const emailDigitado = String(dados.get("email") || "").trim();
 
-        const observacoes =
-            document.getElementById("descricaoCompromisso").value.trim();
-
-        if (!cliente || !servico || !inicioLocal) {
-
+        if (!nome || !telefone) {
             mostrarMensagem(
-                "mensagemCompromisso",
-                "Selecione um cliente, um serviço e a data do atendimento.",
+                "mensagemCliente",
+                "Nome e telefone são obrigatórios.",
                 "erro"
             );
 
             return;
         }
 
-        const fimLocal = somarMinutosLocal(
-            inicioLocal,
-            servico.duracao
-        );
-
-        if (
-            !fimLocal ||
-            new Date(fimLocal) <= new Date(inicioLocal)
-        ) {
-
-            mostrarMensagem(
-                "mensagemCompromisso",
-                "Confira a data e a duração do serviço.",
-                "erro"
-            );
-
-            return;
-        }
-
-        // A documentação recebida especifica somente estes quatro campos.
-        // O nome do cliente e do serviço fica no título para identificação na agenda.
-
-        const dados = {
-            titulo: tituloCompromisso(cliente, servico),
-
-            descricao: observacoes ||
-                `Atendimento de ${cliente.nome} para o serviço ${servico.nome}.`,
-
-            data_inicio: converterLocalParaAPI(inicioLocal),
-
-            data_fim: converterLocalParaAPI(fimLocal)
+        const payload = {
+            nome,
+            telefone,
+            email: emailDigitado || null,
         };
 
-        const botao =
-            document.getElementById("btnSalvarCompromisso");
+        const botaoSalvar = formCliente.querySelector(
+            'button[type="submit"]'
+        );
 
-        botao.disabled = true;
+        botaoSalvar.disabled = true;
 
         try {
-
-            if (editandoCompromissoId !== null) {
-
+            if (clienteEmEdicao !== null) {
                 await requisicaoAPI(
-                    `${API_COMPROMISSOS}/${encodeURIComponent(editandoCompromissoId)}`,
+                    `${API.clientes}/${clienteEmEdicao}`,
                     "PUT",
-                    dados
+                    payload
                 );
 
                 mostrarMensagem(
-                    "mensagemCompromisso",
-                    "Agendamento atualizado com sucesso!",
-                    "sucesso"
+                    "mensagemCliente",
+                    "Cliente atualizado com sucesso."
                 );
 
             } else {
-
                 await requisicaoAPI(
-                    API_COMPROMISSOS,
+                    API.clientes,
                     "POST",
-                    dados
+                    payload
                 );
 
                 mostrarMensagem(
-                    "mensagemCompromisso",
-                    "Agendamento cadastrado com sucesso!",
-                    "sucesso"
+                    "mensagemCliente",
+                    "Cliente cadastrado com sucesso."
                 );
             }
 
-            limparFormularioCompromisso();
+            clienteEmEdicao = null;
 
-            await carregarCompromissos();
+            formCliente.reset();
+
+            botaoSalvar.textContent = "Salvar cliente";
+
+            document.getElementById(
+                "cancelarEdicaoCliente"
+            ).hidden = true;
+
+            await carregarClientes();
 
         } catch (erro) {
-
             mostrarMensagem(
-                "mensagemCompromisso",
+                "mensagemCliente",
                 erro.message,
                 "erro"
             );
 
         } finally {
-
-            botao.disabled = false;
+            botaoSalvar.disabled = false;
         }
     });
 }
 
-
 // ========================================
-// EXCLUIR COMPROMISSO
+// SERVIÇOS - LISTAR E PESQUISAR
 // ========================================
 
-async function excluirCompromisso(id) {
+function renderizarServicos(filtro = "") {
+    const corpo = document.getElementById("tabelaServicos");
 
-    if (id == null) {
+    if (!corpo) return;
+
+    corpo.replaceChildren();
+
+    const termo = filtro.trim().toLowerCase();
+
+    const filtrados = servicos.filter(servico => {
+        const dados = `
+            ${servico.nome || ""}
+            ${servico.descricao || ""}
+        `.toLowerCase();
+
+        return dados.includes(termo);
+    });
+
+    const contador = document.getElementById("contadorServicos");
+
+    if (contador) {
+        contador.textContent = `${servicos.length} serviço(s)`;
+    }
+
+    if (filtrados.length === 0) {
+        const linha = corpo.insertRow();
+        const celula = linha.insertCell();
+
+        celula.colSpan = 4;
+        celula.className = "estado-vazio";
+
+        celula.textContent = termo
+            ? "Nenhum serviço encontrado."
+            : "Nenhum serviço cadastrado.";
+
         return;
     }
 
-    if (!confirm("Deseja realmente excluir este compromisso?")) {
-        return;
+    filtrados.forEach(servico => {
+        const linha = corpo.insertRow();
+
+        const celulaNome = linha.insertCell();
+
+        celulaNome.textContent = servico.nome || "";
+
+        if (servico.ativo === false) {
+            const inativo = document.createElement("small");
+
+            inativo.textContent = " (inativo)";
+
+            celulaNome.appendChild(inativo);
+        }
+
+        linha.insertCell().textContent =
+            `${servico.duracao_minutos ?? "—"} min`;
+
+        linha.insertCell().textContent =
+            formatarMoeda(servico.preco);
+
+        const acoes = linha.insertCell();
+
+        acoes.append(
+            criarBotao("Editar", "acao-excluir", () => {
+                iniciarEdicaoServico(servico);
+            }),
+            document.createTextNode(" "),
+            criarBotao("Excluir", "acao-excluir", () => {
+                excluirServico(servico);
+            })
+        );
+    });
+}
+
+// ========================================
+// SERVIÇOS - EDITAR
+// ========================================
+
+function iniciarEdicaoServico(servico) {
+    const formulario = document.getElementById("formServico");
+
+    if (!formulario) return;
+
+    servicoEmEdicao = servico.id;
+
+    document.getElementById("nomeServico").value = servico.nome || "";
+
+    document.getElementById("descricaoServico").value =
+        servico.descricao || "";
+
+    document.getElementById("duracaoServico").value =
+        servico.duracao_minutos ?? "";
+
+    document.getElementById("precoServico").value =
+        servico.preco ?? "";
+
+    formulario.querySelector('button[type="submit"]').textContent =
+        "Atualizar serviço";
+
+    document.getElementById("cancelarEdicaoServico").hidden = false;
+
+    mostrarMensagem(
+        "mensagemServico",
+        `Editando: ${servico.nome}`,
+        "sucesso"
+    );
+
+    window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+    });
+}
+
+function cancelarEdicaoServico() {
+    servicoEmEdicao = null;
+
+    document.getElementById("formServico")?.reset();
+
+    const formulario = document.getElementById("formServico");
+
+    formulario?.querySelector('button[type="submit"]')?.replaceChildren(
+        document.createTextNode("Salvar serviço")
+    );
+
+    const botaoCancelar = document.getElementById("cancelarEdicaoServico");
+
+    if (botaoCancelar) {
+        botaoCancelar.hidden = true;
     }
+
+    limparMensagem("mensagemServico");
+}
+
+// ========================================
+// SERVIÇOS - EXCLUIR
+// ========================================
+
+async function excluirServico(servico) {
+    const confirmar = confirm(
+        `Deseja excluir o serviço ${servico.nome}?`
+    );
+
+    if (!confirmar) return;
 
     try {
-
         await requisicaoAPI(
-            `${API_COMPROMISSOS}/${encodeURIComponent(id)}`,
+            `${API.servicos}/${servico.id}`,
             "DELETE"
         );
 
         mostrarMensagem(
-            "mensagemCompromisso",
-            "Compromisso excluído com sucesso!",
-            "sucesso"
+            "mensagemServico",
+            "Serviço excluído com sucesso."
         );
 
-        await carregarCompromissos();
+        if (servicoEmEdicao === servico.id) {
+            cancelarEdicaoServico();
+        }
+
+        await carregarServicos();
 
     } catch (erro) {
+        mostrarMensagem(
+            "mensagemServico",
+            erro.message,
+            "erro"
+        );
+    }
+}
 
+// ========================================
+// SERVIÇOS - CADASTRAR E ATUALIZAR
+// ========================================
+
+const formServico = document.getElementById("formServico");
+
+if (formServico) {
+    configurarBotaoCancelar(
+        formServico,
+        "cancelarEdicaoServico",
+        cancelarEdicaoServico
+    );
+
+    formServico.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        limparMensagem("mensagemServico");
+
+        const dados = new FormData(formServico);
+
+        const nome = String(dados.get("nome") || "").trim();
+
+        const descricaoDigitada =
+            String(dados.get("descricao") || "").trim();
+
+        const duracaoMinutos = Number(dados.get("duracao"));
+
+        const preco = Number(dados.get("preco"));
+
+        if (!nome) {
+            mostrarMensagem(
+                "mensagemServico",
+                "O nome do serviço é obrigatório.",
+                "erro"
+            );
+
+            return;
+        }
+
+        if (
+            !Number.isInteger(duracaoMinutos) ||
+            duracaoMinutos <= 0
+        ) {
+            mostrarMensagem(
+                "mensagemServico",
+                "A duração deve ser um número inteiro maior que zero.",
+                "erro"
+            );
+
+            return;
+        }
+
+        if (!Number.isFinite(preco) || preco <= 0) {
+            mostrarMensagem(
+                "mensagemServico",
+                "O preço deve ser maior que zero.",
+                "erro"
+            );
+
+            return;
+        }
+
+        const servicoAtual = servicos.find(
+            item => item.id === servicoEmEdicao
+        );
+
+        const payload = {
+            nome,
+            descricao: descricaoDigitada || null,
+            preco: preco.toFixed(2),
+            duracao_minutos: duracaoMinutos,
+
+            // Ao editar, mantém o estado atual.
+            // No cadastro, começa ativo.
+            ativo: servicoAtual ? servicoAtual.ativo : true,
+        };
+
+        const botaoSalvar = formServico.querySelector(
+            'button[type="submit"]'
+        );
+
+        botaoSalvar.disabled = true;
+
+        try {
+            if (servicoEmEdicao !== null) {
+                await requisicaoAPI(
+                    `${API.servicos}/${servicoEmEdicao}`,
+                    "PUT",
+                    payload
+                );
+
+                mostrarMensagem(
+                    "mensagemServico",
+                    "Serviço atualizado com sucesso."
+                );
+
+            } else {
+                await requisicaoAPI(
+                    API.servicos,
+                    "POST",
+                    payload
+                );
+
+                mostrarMensagem(
+                    "mensagemServico",
+                    "Serviço cadastrado com sucesso."
+                );
+            }
+
+            servicoEmEdicao = null;
+
+            formServico.reset();
+
+            botaoSalvar.textContent = "Salvar serviço";
+
+            document.getElementById(
+                "cancelarEdicaoServico"
+            ).hidden = true;
+
+            await carregarServicos();
+
+        } catch (erro) {
+            mostrarMensagem(
+                "mensagemServico",
+                erro.message,
+                "erro"
+            );
+
+        } finally {
+            botaoSalvar.disabled = false;
+        }
+    });
+}
+
+// ========================================
+// AGENDA - SOMENTE CONSULTA
+// ========================================
+
+function nomeDoCliente(agendamento) {
+    return agendamento.cliente?.nome ||
+        `Cliente #${agendamento.cliente?.id ?? "?"}`;
+}
+
+function nomeDoServico(agendamento) {
+    return agendamento.servico?.nome ||
+        `Serviço #${agendamento.servico?.id ?? "?"}`;
+}
+
+// ========================================
+// EXCLUIR AGENDAMENTO
+// ========================================
+
+async function excluirAgendamento(agendamento) {
+    const confirmar = confirm(
+        `Deseja realmente excluir o agendamento de ${nomeDoCliente(agendamento)} para ${nomeDoServico(agendamento)}?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+        await requisicaoAPI(
+            `${API.agendamentos}/${agendamento.id}`,
+            "DELETE"
+        );
+
+        await carregarAgendamentos();
+
+        mostrarMensagem(
+            "mensagemCompromisso",
+            "Agendamento excluído com sucesso!"
+        );
+
+    } catch (erro) {
         mostrarMensagem(
             "mensagemCompromisso",
             erro.message,
@@ -1086,566 +962,271 @@ async function excluirCompromisso(id) {
     }
 }
 
+function criarItemAgendamento(agendamento) {
+    const item = document.createElement("article");
+    item.className = "item-compromisso";
 
-// ========================================
-// CLIENTES - CRUD LOCAL
-// ========================================
-
-function renderizarClientes(filtro = "") {
-
-    const corpo =
-        document.getElementById("tabelaClientes");
-
-    if (!corpo) {
-        return;
-    }
-
-    corpo.replaceChildren();
-
-    const termo = filtro
-        .trim()
-        .toLocaleLowerCase("pt-BR");
-
-    const filtrados = clientes.filter(cliente =>
-        `${cliente.nome} ${cliente.telefone} ${cliente.email || ""}`
-            .toLocaleLowerCase("pt-BR")
-            .includes(termo)
+    // Data e horário
+    const horario = document.createElement("div");
+    horario.className = "horario-compromisso";
+    horario.textContent = formatarDataHora(
+        agendamento.data_hora_inicio
     );
 
-    const contador =
-        document.getElementById("contadorClientes");
+    // Informações do cliente e serviço
+    const detalhe = document.createElement("div");
+    detalhe.className = "detalhe-compromisso";
 
-    if (contador) {
-        contador.textContent =
-            `${clientes.length} cliente(s)`;
+    const titulo = document.createElement("strong");
+    titulo.textContent = nomeDoCliente(agendamento);
+
+    const descricao = document.createElement("span");
+    descricao.textContent =
+        `${nomeDoServico(agendamento)} · até ${formatarDataHora(agendamento.data_hora_fim)}`;
+
+    detalhe.append(titulo, descricao);
+
+    if (agendamento.observacoes) {
+        const observacoes = document.createElement("span");
+        observacoes.textContent =
+            `Observações: ${agendamento.observacoes}`;
+        detalhe.appendChild(observacoes);
     }
 
-    if (!filtrados.length) {
+    // Área de status e alteração
+    const controles = document.createElement("div");
+    controles.className = "acoes-status";
 
-        const linha = corpo.insertRow();
+    const statusAtual = document.createElement("span");
+    statusAtual.className = "status-compromisso";
+    statusAtual.textContent = traduzirStatus(agendamento.status);
 
-        const celula = linha.insertCell();
+    const selecionarStatus = document.createElement("select");
+    selecionarStatus.className = "select-status";
+    selecionarStatus.setAttribute(
+        "aria-label",
+        `Novo status para ${nomeDoCliente(agendamento)}`
+    );
 
-        celula.colSpan = 4;
-        celula.className = "estado-vazio";
-        celula.textContent = "Nenhum cliente encontrado.";
+    const opcoes = [
+        { valor: "agendado", texto: "Agendado" },
+        { valor: "pendente", texto: "Pendente" },
+        { valor: "confirmado", texto: "Confirmado" },
+        { valor: "cancelado", texto: "Cancelado" },
+        { valor: "concluido", texto: "Concluído" }
+    ];
 
-        return;
-    }
-
-    filtrados.forEach(cliente => {
-
-        const linha = corpo.insertRow();
-
-        [
-            cliente.nome,
-            cliente.telefone,
-            cliente.email || "—"
-        ].forEach(valor => {
-            linha.insertCell().textContent = valor;
-        });
-
-        const acoes = linha.insertCell();
-
-        const editar = document.createElement("button");
-
-        editar.type = "button";
-        editar.className = "acao-tabela";
-        editar.textContent = "Editar";
-
-        editar.addEventListener("click", () => {
-            iniciarEdicaoCliente(cliente);
-        });
-
-        const excluir = document.createElement("button");
-
-        excluir.type = "button";
-        excluir.className = "acao-excluir";
-        excluir.textContent = "Excluir";
-
-        excluir.addEventListener("click", () => {
-
-            if (!confirm(
-                `Deseja excluir o cadastro de ${cliente.nome}?`
-            )) {
-                return;
-            }
-
-            clientes = clientes.filter(
-                item => item.id !== cliente.id
-            );
-
-            salvarDados("clientes", clientes);
-
-            atualizarResumo();
-            preencherSelectsAgendamento();
-
-            renderizarClientes(
-                document.getElementById("buscarCliente")?.value || ""
-            );
-
-            mostrarMensagem(
-                "mensagemCliente",
-                "Cliente excluído.",
-                "sucesso"
-            );
-        });
-
-        acoes.append(editar, excluir);
+    opcoes.forEach(opcao => {
+        const option = document.createElement("option");
+        option.value = opcao.valor;
+        option.textContent = opcao.texto;
+        selecionarStatus.appendChild(option);
     });
-}
 
+    selecionarStatus.value = opcoes.some(
+        opcao => opcao.valor === agendamento.status
+    ) ? agendamento.status : "pendente";
 
-// ========================================
-// LIMPAR FORMULÁRIO DE CLIENTE
-// ========================================
+    // Botão para salvar alteração
+    const botaoAlterar = document.createElement("button");
+    botaoAlterar.type = "button";
+    botaoAlterar.className = "botao-alterar-status";
+    botaoAlterar.textContent = "Alterar status";
 
-function limparFormularioCliente() {
+    botaoAlterar.addEventListener("click", async () => {
+        const novoStatus = selecionarStatus.value;
 
-    document.getElementById("formCliente")?.reset();
-
-    editandoClienteId = null;
-
-    const titulo =
-        document.getElementById("tituloFormularioCliente");
-
-    const botao =
-        document.getElementById("btnSalvarCliente");
-
-    const cancelar =
-        document.getElementById("btnCancelarCliente");
-
-    if (titulo) {
-        titulo.textContent = "Cadastrar cliente";
-    }
-
-    if (botao) {
-        botao.textContent = "Salvar cliente";
-    }
-
-    if (cancelar) {
-        cancelar.hidden = true;
-    }
-}
-
-
-// ========================================
-// EDITAR CLIENTE
-// ========================================
-
-function iniciarEdicaoCliente(cliente) {
-
-    editandoClienteId = cliente.id;
-
-    document.getElementById("nomeCliente").value =
-        cliente.nome;
-
-    document.getElementById("telefoneCliente").value =
-        cliente.telefone;
-
-    document.getElementById("emailCliente").value =
-        cliente.email || "";
-
-    document.getElementById(
-        "tituloFormularioCliente"
-    ).textContent = "Editar cliente";
-
-    document.getElementById(
-        "btnSalvarCliente"
-    ).textContent = "Salvar alterações";
-
-    document.getElementById(
-        "btnCancelarCliente"
-    ).hidden = false;
-
-    document.getElementById(
-        "formCliente"
-    ).scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-}
-
-
-// ========================================
-// CADASTRAR OU ATUALIZAR CLIENTE
-// ========================================
-
-const formCliente =
-    document.getElementById("formCliente");
-
-if (formCliente) {
-
-    document.getElementById(
-        "btnCancelarCliente"
-    )?.addEventListener("click", limparFormularioCliente);
-
-    formCliente.addEventListener("submit", evento => {
-
-        evento.preventDefault();
-
-        const dados = new FormData(formCliente);
-
-        const nome = String(
-            dados.get("nome") || ""
-        ).trim();
-
-        const telefone = String(
-            dados.get("telefone") || ""
-        ).trim();
-
-        const email = String(
-            dados.get("email") || ""
-        ).trim();
-
-        if (nome.length < 2 || telefone.length < 8) {
-
+        if (novoStatus === agendamento.status) {
             mostrarMensagem(
-                "mensagemCliente",
-                "Informe um nome e um telefone válidos.",
+                "mensagemCompromisso",
+                "Selecione um status diferente do atual.",
                 "erro"
             );
-
             return;
         }
 
-        if (editandoClienteId !== null) {
+        botaoAlterar.disabled = true;
+        selecionarStatus.disabled = true;
+        botaoAlterar.textContent = "Salvando...";
 
-            clientes = clientes.map(item =>
-                item.id === editandoClienteId
-                    ? { ...item, nome, telefone, email }
-                    : item
+        try {
+            await requisicaoAPI(
+                `${API.agendamentos}/${agendamento.id}`,
+                "PUT",
+                {
+                    status: novoStatus
+                }
             );
+
+            await carregarAgendamentos();
 
             mostrarMensagem(
-                "mensagemCliente",
-                "Cliente atualizado com sucesso!",
-                "sucesso"
+                "mensagemCompromisso",
+                "Status do agendamento atualizado com sucesso!"
             );
 
-        } else {
-
-            clientes.push({
-                id: Date.now(),
-                nome,
-                telefone,
-                email
-            });
-
+        } catch (erro) {
             mostrarMensagem(
-                "mensagemCliente",
-                "Cliente cadastrado com sucesso!",
-                "sucesso"
-            );
-        }
-
-        salvarDados("clientes", clientes);
-
-        limparFormularioCliente();
-        atualizarResumo();
-        preencherSelectsAgendamento();
-
-        renderizarClientes(
-            document.getElementById("buscarCliente")?.value || ""
-        );
-    });
-}
-
-
-// ========================================
-// SERVIÇOS - CRUD LOCAL
-// ========================================
-
-function renderizarServicos(filtro = "") {
-
-    const corpo =
-        document.getElementById("tabelaServicos");
-
-    if (!corpo) {
-        return;
-    }
-
-    corpo.replaceChildren();
-
-    const termo = filtro
-        .trim()
-        .toLocaleLowerCase("pt-BR");
-
-    const filtrados = servicos.filter(servico =>
-        `${servico.nome} ${servico.descricao || ""}`
-            .toLocaleLowerCase("pt-BR")
-            .includes(termo)
-    );
-
-    const contador =
-        document.getElementById("contadorServicos");
-
-    if (contador) {
-        contador.textContent =
-            `${servicos.length} serviço(s)`;
-    }
-
-    if (!filtrados.length) {
-
-        const linha = corpo.insertRow();
-
-        const celula = linha.insertCell();
-
-        celula.colSpan = 4;
-        celula.className = "estado-vazio";
-        celula.textContent = "Nenhum serviço encontrado.";
-
-        return;
-    }
-
-    filtrados.forEach(servico => {
-
-        const linha = corpo.insertRow();
-
-        linha.insertCell().textContent = servico.nome;
-
-        linha.insertCell().textContent =
-            `${servico.duracao} min`;
-
-        linha.insertCell().textContent =
-            Number(servico.preco).toLocaleString("pt-BR", {
-                style: "currency",
-                currency: "BRL"
-            });
-
-        const acoes = linha.insertCell();
-
-        const editar = document.createElement("button");
-
-        editar.type = "button";
-        editar.className = "acao-tabela";
-        editar.textContent = "Editar";
-
-        editar.addEventListener("click", () => {
-            iniciarEdicaoServico(servico);
-        });
-
-        const excluir = document.createElement("button");
-
-        excluir.type = "button";
-        excluir.className = "acao-excluir";
-        excluir.textContent = "Excluir";
-
-        excluir.addEventListener("click", () => {
-
-            if (!confirm(
-                `Deseja excluir o serviço ${servico.nome}?`
-            )) {
-                return;
-            }
-
-            servicos = servicos.filter(
-                item => item.id !== servico.id
-            );
-
-            salvarDados("servicos", servicos);
-
-            atualizarResumo();
-            preencherSelectsAgendamento();
-
-            renderizarServicos(
-                document.getElementById("buscarServico")?.value || ""
-            );
-
-            mostrarMensagem(
-                "mensagemServico",
-                "Serviço excluído.",
-                "sucesso"
-            );
-        });
-
-        acoes.append(editar, excluir);
-    });
-}
-
-
-// ========================================
-// LIMPAR FORMULÁRIO DE SERVIÇO
-// ========================================
-
-function limparFormularioServico() {
-
-    document.getElementById("formServico")?.reset();
-
-    editandoServicoId = null;
-
-    const titulo =
-        document.getElementById("tituloFormularioServico");
-
-    const botao =
-        document.getElementById("btnSalvarServico");
-
-    const cancelar =
-        document.getElementById("btnCancelarServico");
-
-    if (titulo) {
-        titulo.textContent = "Cadastrar serviço";
-    }
-
-    if (botao) {
-        botao.textContent = "Salvar serviço";
-    }
-
-    if (cancelar) {
-        cancelar.hidden = true;
-    }
-}
-
-
-// ========================================
-// EDITAR SERVIÇO
-// ========================================
-
-function iniciarEdicaoServico(servico) {
-
-    editandoServicoId = servico.id;
-
-    document.getElementById("nomeServico").value =
-        servico.nome;
-
-    document.getElementById("descricaoServico").value =
-        servico.descricao || "";
-
-    document.getElementById("duracaoServico").value =
-        servico.duracao;
-
-    document.getElementById("precoServico").value =
-        servico.preco;
-
-    document.getElementById(
-        "tituloFormularioServico"
-    ).textContent = "Editar serviço";
-
-    document.getElementById(
-        "btnSalvarServico"
-    ).textContent = "Salvar alterações";
-
-    document.getElementById(
-        "btnCancelarServico"
-    ).hidden = false;
-
-    document.getElementById(
-        "formServico"
-    ).scrollIntoView({
-        behavior: "smooth",
-        block: "start"
-    });
-}
-
-
-// ========================================
-// CADASTRAR OU ATUALIZAR SERVIÇO
-// ========================================
-
-const formServico =
-    document.getElementById("formServico");
-
-if (formServico) {
-
-    document.getElementById(
-        "btnCancelarServico"
-    )?.addEventListener("click", limparFormularioServico);
-
-    formServico.addEventListener("submit", evento => {
-
-        evento.preventDefault();
-
-        const dados = new FormData(formServico);
-
-        const nome = String(
-            dados.get("nome") || ""
-        ).trim();
-
-        const descricao = String(
-            dados.get("descricao") || ""
-        ).trim();
-
-        const duracao = Number(
-            dados.get("duracao")
-        );
-
-        const preco = Number(
-            dados.get("preco")
-        );
-
-        if (
-            !nome ||
-            !Number.isFinite(duracao) ||
-            duracao <= 0 ||
-            !Number.isFinite(preco) ||
-            preco < 0
-        ) {
-
-            mostrarMensagem(
-                "mensagemServico",
-                "Confira o nome, a duração e o valor do serviço.",
+                "mensagemCompromisso",
+                erro.message,
                 "erro"
             );
 
-            return;
+        } finally {
+            botaoAlterar.disabled = false;
+            selecionarStatus.disabled = false;
+            botaoAlterar.textContent = "Alterar status";
         }
-
-        if (editandoServicoId !== null) {
-
-            servicos = servicos.map(item =>
-                item.id === editandoServicoId
-                    ? { ...item, nome, descricao, duracao, preco }
-                    : item
-            );
-
-            mostrarMensagem(
-                "mensagemServico",
-                "Serviço atualizado com sucesso!",
-                "sucesso"
-            );
-
-        } else {
-
-            servicos.push({
-                id: Date.now(),
-                nome,
-                descricao,
-                duracao,
-                preco
-            });
-
-            mostrarMensagem(
-                "mensagemServico",
-                "Serviço cadastrado com sucesso!",
-                "sucesso"
-            );
-        }
-
-        salvarDados("servicos", servicos);
-
-        limparFormularioServico();
-        atualizarResumo();
-        preencherSelectsAgendamento();
-
-        renderizarServicos(
-            document.getElementById("buscarServico")?.value || ""
-        );
     });
+
+    // Botão para excluir agendamento
+if (document.body.dataset.page === "agenda") {
+    const botaoExcluir = document.createElement("button");
+
+    botaoExcluir.type = "button";
+    botaoExcluir.className = "botao-excluir-agendamento";
+    botaoExcluir.textContent = "Excluir";
+
+    botaoExcluir.addEventListener("click", () => {
+        excluirAgendamento(agendamento);
+    });
+
+    controles.appendChild(botaoExcluir);
+}
+
+controles.append(
+    statusAtual,
+    selecionarStatus,
+    botaoAlterar
+);
+
+item.append(horario, detalhe, controles);
+
+    return item;
 }
 
 
 // ========================================
-// PESQUISA E FILTROS
+// AGENDA - LISTAR E FILTRAR
+// ========================================
+
+function renderizarAgenda() {
+    const area = document.getElementById("listaAgenda");
+
+    if (!area) return;
+
+    const busca = (
+        document.getElementById("buscarCompromisso")?.value || ""
+    ).trim().toLowerCase();
+
+    const dataFiltro =
+        document.getElementById("filtroData")?.value || "";
+
+    const filtrados = [...agendamentos]
+        .filter(agendamento => {
+            const texto = [
+                nomeDoCliente(agendamento),
+                nomeDoServico(agendamento),
+                agendamento.status || "",
+                agendamento.observacoes || "",
+            ].join(" ").toLowerCase();
+
+            const dataAgendamento = dataLocalISO(
+                agendamento.data_hora_inicio
+            );
+
+            return texto.includes(busca) &&
+                (!dataFiltro || dataAgendamento === dataFiltro);
+        })
+        .sort((a, b) =>
+            new Date(a.data_hora_inicio) -
+            new Date(b.data_hora_inicio)
+        );
+
+    area.replaceChildren();
+
+    const contador = document.getElementById("contadorAgenda");
+
+    if (contador) {
+        contador.textContent = `${filtrados.length} compromisso(s)`;
+    }
+
+    if (filtrados.length === 0) {
+        const vazio = document.createElement("p");
+
+        vazio.className = "estado-vazio";
+        vazio.textContent = "Nenhum agendamento encontrado.";
+
+        area.appendChild(vazio);
+
+        return;
+    }
+
+    filtrados.forEach(agendamento => {
+        area.appendChild(
+            criarItemAgendamento(agendamento)
+        );
+    });
+}
+
+// ========================================
+// INÍCIO - PRÓXIMOS AGENDAMENTOS
+// ========================================
+
+function renderizarResumoAgenda() {
+    const area = document.getElementById("resumoAgenda");
+
+    if (!area) return;
+
+    area.replaceChildren();
+
+    const agora = new Date();
+
+    const proximos = [...agendamentos]
+        .filter(item =>
+            item.status !== "cancelado" &&
+            new Date(item.data_hora_inicio).getTime() >= agora.getTime()
+        )
+        .sort((a, b) =>
+            new Date(a.data_hora_inicio) -
+            new Date(b.data_hora_inicio)
+        )
+        .slice(0, 3);
+
+    if (proximos.length === 0) {
+        const vazio = document.createElement("p");
+
+        vazio.className = "estado-vazio";
+        vazio.textContent = "Nenhum próximo agendamento.";
+
+        area.appendChild(vazio);
+
+        return;
+    }
+
+    proximos.forEach(agendamento => {
+        area.appendChild(
+            criarItemAgendamento(agendamento)
+        );
+    });
+}
+
+// ========================================
+// PESQUISAS E FILTROS
 // ========================================
 
 document.getElementById("buscarCliente")?.addEventListener(
     "input",
-    evento => renderizarClientes(evento.target.value)
+    evento => {
+        renderizarClientes(evento.target.value);
+    }
 );
 
 document.getElementById("buscarServico")?.addEventListener(
     "input",
-    evento => renderizarServicos(evento.target.value)
+    evento => {
+        renderizarServicos(evento.target.value);
+    }
 );
 
 document.getElementById("buscarCompromisso")?.addEventListener(
@@ -1661,40 +1242,305 @@ document.getElementById("filtroData")?.addEventListener(
 document.getElementById("limparFiltroAgenda")?.addEventListener(
     "click",
     () => {
+        const busca = document.getElementById("buscarCompromisso");
+        const data = document.getElementById("filtroData");
 
-        const busca =
-            document.getElementById("buscarCompromisso");
-
-        const data =
-            document.getElementById("filtroData");
-
-        if (busca) {
-            busca.value = "";
-        }
-
-        if (data) {
-            data.value = "";
-        }
+        if (busca) busca.value = "";
+        if (data) data.value = "";
 
         renderizarAgenda();
     }
 );
 
 
+ // ========================================
+ // PREENCHER CLIENTES NA AGENDA
+ // ========================================
+
+function preencherClientesAgenda() {
+    const select = document.getElementById("clienteCompromisso");
+
+    if (!select) return;
+
+    const valorAtual = select.value;
+
+    select.replaceChildren();
+
+    const inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecione um cliente";
+    select.appendChild(inicial);
+
+    if (clientes.length === 0) {
+        const vazio = document.createElement("option");
+        vazio.disabled = true;
+        vazio.textContent = "Nenhum cliente cadastrado";
+        select.appendChild(vazio);
+        return;
+    }
+
+    clientes.forEach(cliente => {
+        const opcao = document.createElement("option");
+
+        opcao.value = String(cliente.id);
+        opcao.textContent =
+            `${cliente.nome} - ${cliente.telefone}`;
+
+        select.appendChild(opcao);
+    });
+
+    select.value = valorAtual;
+}
+
 // ========================================
-// INICIALIZAR SISTEMA
+// PREENCHER SERVIÇOS NA AGENDA
 // ========================================
 
-atualizarResumo();
+function preencherServicosAgenda() {
+    const select = document.getElementById("servicoCompromisso");
 
-renderizarResumoAgenda();
+    if (!select) return;
 
-renderizarAgenda();
+    const valorAtual = select.value;
 
-renderizarClientes();
+    select.replaceChildren();
 
-renderizarServicos();
+    const inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecione um serviço";
+    select.appendChild(inicial);
 
-preencherSelectsAgendamento();
+    const disponiveis = servicos.filter(
+        servico => servico.ativo !== false
+    );
 
-carregarCompromissos();
+    if (disponiveis.length === 0) {
+        const vazio = document.createElement("option");
+        vazio.disabled = true;
+        vazio.textContent = "Nenhum serviço cadastrado";
+        select.appendChild(vazio);
+        atualizarHorarioFimAgenda();
+        return;
+    }
+
+    disponiveis.forEach(servico => {
+        const opcao = document.createElement("option");
+
+        opcao.value = String(servico.id);
+        opcao.textContent =
+            `${servico.nome} - ${servico.duracao_minutos} minutos`;
+
+        select.appendChild(opcao);
+    });
+
+    select.value = valorAtual;
+
+    atualizarHorarioFimAgenda();
+}
+
+// ========================================
+// CALCULAR PREVISÃO DE TÉRMINO
+// ========================================
+
+function atualizarHorarioFimAgenda() {
+    const inicio = document.getElementById(
+        "dataInicioCompromisso"
+    );
+
+    const servicoSelect = document.getElementById(
+        "servicoCompromisso"
+    );
+
+    const fim = document.getElementById("fimCompromisso");
+
+    if (!inicio || !servicoSelect || !fim) return;
+
+    const servico = servicos.find(
+        item => String(item.id) === servicoSelect.value
+    );
+
+    if (!inicio.value || !servico) {
+        fim.value = "";
+        return;
+    }
+
+    const dataInicio = new Date(inicio.value);
+
+    if (Number.isNaN(dataInicio.getTime())) {
+        fim.value = "";
+        return;
+    }
+
+    const dataFim = new Date(
+        dataInicio.getTime() +
+        Number(servico.duracao_minutos) * 60000
+    );
+
+    fim.value = dataFim.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+}
+
+document.getElementById("dataInicioCompromisso")
+    ?.addEventListener("change", atualizarHorarioFimAgenda);
+
+document.getElementById("servicoCompromisso")
+    ?.addEventListener("change", atualizarHorarioFimAgenda);
+
+// ========================================
+// CADASTRAR AGENDAMENTO
+// ========================================
+
+const formCompromisso = document.getElementById(
+    "formCompromisso"
+);
+
+if (formCompromisso) {
+    formCompromisso.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        limparMensagem("mensagemCompromisso");
+
+        const clienteId = Number(
+            document.getElementById("clienteCompromisso").value
+        );
+
+        const servicoId = Number(
+            document.getElementById("servicoCompromisso").value
+        );
+
+        const dataInicio = document.getElementById(
+            "dataInicioCompromisso"
+        ).value;
+
+        const observacoes = document.getElementById(
+            "descricaoCompromisso"
+        ).value.trim();
+
+        const cliente = clientes.find(
+            item => item.id === clienteId
+        );
+
+        const servico = servicos.find(
+            item => item.id === servicoId
+        );
+
+        if (!cliente || !servico) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Selecione um cliente e um serviço.",
+                "erro"
+            );
+            return;
+        }
+
+        if (!dataInicio) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Informe a data e o horário.",
+                "erro"
+            );
+            return;
+        }
+
+        const inicio = new Date(dataInicio);
+
+        if (Number.isNaN(inicio.getTime())) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Data e horário inválidos.",
+                "erro"
+            );
+            return;
+        }
+
+        const fim = new Date(
+            inicio.getTime() +
+            Number(servico.duracao_minutos) * 60000
+        );
+
+        const dados = {
+            cliente: {
+                id: clienteId
+            },
+
+            servico: {
+                id: servicoId
+            },
+
+            data_hora_inicio: inicio.toISOString(),
+            data_hora_fim: fim.toISOString(),
+
+            status: "pendente",
+
+            observacoes: observacoes || null
+        };
+
+        const botao = document.getElementById(
+            "btnSalvarCompromisso"
+        );
+
+        botao.disabled = true;
+
+        try {
+            await requisicaoAPI(
+                API.agendamentos,
+                "POST",
+                dados
+            );
+
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Agendamento cadastrado com sucesso!"
+            );
+
+            formCompromisso.reset();
+
+            atualizarHorarioFimAgenda();
+
+            await carregarAgendamentos();
+
+        } catch (erro) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                erro.message,
+                "erro"
+            );
+
+        } finally {
+            botao.disabled = false;
+        }
+    });
+}
+
+
+// ========================================
+// INICIALIZAÇÃO DO SISTEMA
+// ========================================
+
+async function iniciarSistema() {
+    atualizarResumo();
+
+    // Cada recurso é carregado separadamente.
+    // Se uma rota falhar, as outras ainda podem carregar.
+
+    const resultados = await Promise.allSettled([
+        carregarClientes(),
+        carregarServicos(),
+        carregarAgendamentos(),
+    ]);
+
+    resultados.forEach((resultado, indice) => {
+        if (resultado.status === "rejected") {
+            console.error(
+                `Falha ao carregar o recurso ${indice + 1}:`,
+                resultado.reason
+            );
+        }
+    });
+
+    atualizarResumo();
+}
+
+iniciarSistema();
