@@ -1,13 +1,10 @@
 
-name: Publicar Front-end no GitHub Pages
+name: Deploy GitHub Pages
 
 on:
   push:
     branches:
       - main
-    paths:
-      - "frontend/**"
-      - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
@@ -24,6 +21,7 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
+
     runs-on: ubuntu-latest
 
     steps:
@@ -33,10 +31,10 @@ jobs:
       - name: Configurar GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Preparar arquivos do site
+      - name: Enviar arquivos do site
         uses: actions/upload-pages-artifact@v3
         with:
-          path: "./frontend"
+          path: './frontend'
 
       - name: Publicar site
         id: deployment
