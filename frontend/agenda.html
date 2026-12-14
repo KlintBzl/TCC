@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Glow Beauty | Agenda</title>
     <link rel="stylesheet" href="style.css">
-        <link rel="icon" href="img/calendar_month_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
     <script src="script.js" defer></script>
 </head>
 <body data-page="agenda">
@@ -13,7 +12,7 @@
     <header class="cabecalho">
         <a class="logo" href="index.html">Glow Beauty</a>
 
-        <nav class="menu">
+        <nav class="menu" aria-label="Navegação principal">
             <a href="index.html" data-link="inicio">Início</a>
             <a href="clientes.html" data-link="clientes">Clientes</a>
             <a href="servicos.html" data-link="servicos">Serviços</a>
@@ -27,21 +26,122 @@
             <div>
                 <p class="subtitulo">ORGANIZAÇÃO DO SALÃO</p>
                 <h1>Agenda</h1>
-                <p>Consulte os compromissos registrados para os próximos dias.</p>
+                <p>Cadastre, consulte, edite e exclua os compromissos do salão.</p>
             </div>
 
-            <span class="etiqueta">Visualização da agenda</span>
+            <span class="etiqueta">Agenda de serviços</span>
+        </section>
+
+        <section class="painel painel-agendamento">
+
+            <div class="titulo-secao">
+                <div>
+                    <p class="subtitulo">NOVO HORÁRIO</p>
+                    <h2 id="tituloFormularioCompromisso">
+                        Agendar serviço
+                    </h2>
+                </div>
+            </div>
+
+            <form id="formCompromisso" class="formulario formulario-agenda">
+
+                <div class="campo">
+                    <label for="clienteCompromisso">Cliente</label>
+
+                    <select id="clienteCompromisso" name="cliente" required>
+                        <option value="">Selecione um cliente</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="servicoCompromisso">Serviço</label>
+
+                    <select id="servicoCompromisso" name="servico" required>
+                        <option value="">Selecione um serviço</option>
+                    </select>
+                </div>
+
+                <div class="campo">
+                    <label for="dataInicioCompromisso">Data e hora</label>
+
+                    <input
+                        type="datetime-local"
+                        id="dataInicioCompromisso"
+                        name="data_inicio"
+                        required
+                    >
+                </div>
+
+                <div class="campo">
+                    <label for="fimCompromisso">Previsão de término</label>
+
+                    <input
+                        type="text"
+                        id="fimCompromisso"
+                        placeholder="Calculada pela duração do serviço"
+                        readonly
+                    >
+                </div>
+
+                <div class="campo campo-largo">
+                    <label for="descricaoCompromisso">Observações</label>
+
+                    <textarea
+                        id="descricaoCompromisso"
+                        name="descricao"
+                        rows="2"
+                        placeholder="Observações sobre o atendimento (opcional)"
+                    ></textarea>
+                </div>
+
+                <div class="acoes-formulario campo-largo">
+
+                    <button
+                        class="botao-principal"
+                        type="submit"
+                        id="btnSalvarCompromisso"
+                    >
+                        Salvar agendamento
+                    </button>
+
+                    <button
+                        class="botao-cancelar"
+                        type="button"
+                        id="btnCancelarEdicaoCompromisso"
+                        hidden
+                    >
+                        Cancelar edição
+                    </button>
+
+                </div>
+
+                <p
+                    id="mensagemCompromisso"
+                    class="mensagem campo-largo"
+                    role="status"
+                    aria-live="polite"
+                ></p>
+
+            </form>
+
+            <p class="observacao">
+                O horário de término é calculado pela duração cadastrada para o serviço.
+                O cadastro é enviado à API de compromissos.
+            </p>
+
         </section>
 
         <section class="painel">
 
             <div class="barra-filtros">
+
                 <div class="campo campo-busca">
                     <label for="buscarCompromisso">Buscar compromisso</label>
+
                     <input
                         type="search"
                         id="buscarCompromisso"
-                        placeholder="Digite o nome ou serviço..."
+                        placeholder="Digite o nome do cliente ou serviço..."
                     >
                 </div>
 
@@ -57,33 +157,33 @@
                 >
                     Limpar filtros
                 </button>
+
             </div>
 
             <div class="titulo-secao titulo-lista">
+
                 <div>
                     <p class="subtitulo">COMPROMISSOS REGISTRADOS</p>
-                    <h2>Próximos horários</h2>
+                    <h2>Horários agendados</h2>
                 </div>
 
                 <span class="contador" id="contadorAgenda">
                     0 compromissos
                 </span>
+
             </div>
 
             <div id="listaAgenda" class="lista-compromissos">
                 <p class="estado-vazio">Carregando compromissos...</p>
             </div>
 
-            <p class="observacao">
-                Esta tela é somente para visualizar e consultar a agenda.
-                Não há formulário de cadastro de compromisso nesta página.
-            </p>
-
         </section>
 
     </main>
 
-    <footer class="rodape">Glow Beauty · Agenda</footer>
+    <footer class="rodape">
+        Glow Beauty · Agenda
+    </footer>
 
 </body>
 </html>

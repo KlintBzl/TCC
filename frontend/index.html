@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Glow Beauty | Início</title>
     <link rel="stylesheet" href="style.css">
-    <link rel="icon" href="img/home_18dp_E996C2_FILL0_wght400_GRAD0_opsz20.png" type="image/x-icon">
     <script src="script.js" defer></script>
 </head>
 <body data-page="inicio">
@@ -13,7 +12,7 @@
     <header class="cabecalho">
         <a class="logo" href="index.html">Glow Beauty</a>
 
-        <nav class="menu">
+        <nav class="menu" aria-label="Navegação principal">
             <a href="index.html" data-link="inicio">Início</a>
             <a href="clientes.html" data-link="clientes">Clientes</a>
             <a href="servicos.html" data-link="servicos">Serviços</a>
@@ -29,7 +28,8 @@
             <p>Organize os clientes, serviços e compromissos do seu salão em um só lugar.</p>
         </section>
 
-        <section class="resumo">
+        <section class="resumo" aria-label="Resumo do salão">
+
             <article class="card">
                 <p>Clientes cadastrados</p>
                 <h2 id="totalClientes">0</h2>
@@ -47,21 +47,26 @@
                 <h2 id="totalAgendamentos">0</h2>
                 <a href="agenda.html" class="link-card">Ver agenda</a>
             </article>
+
         </section>
 
         <section class="painel">
+
             <div class="titulo-secao">
                 <div>
                     <p class="subtitulo">ACOMPANHAMENTO</p>
                     <h2>Próximos compromissos</h2>
                 </div>
 
-                <a class="botao-secundario" href="agenda.html">Abrir agenda</a>
+                <a class="botao-secundario" href="agenda.html">
+                    Abrir agenda
+                </a>
             </div>
 
             <div id="resumoAgenda" class="lista-compromissos">
                 <p class="estado-vazio">Carregando compromissos...</p>
             </div>
+
         </section>
 
     </main>

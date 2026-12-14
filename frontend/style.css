@@ -498,3 +498,139 @@ td {
         justify-self: start;
     }
 }
+
+/* FORMULÁRIOS E AÇÕES */
+
+.formulario-agenda {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.campo-largo {
+    grid-column: 1 / -1;
+}
+
+.formulario select,
+.formulario input,
+.formulario textarea {
+    width: 100%;
+    min-height: 41px;
+    padding: 10px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--texto);
+    font: inherit;
+    font-size: 13px;
+}
+
+.formulario select:focus,
+.formulario input:focus,
+.formulario textarea:focus {
+    outline: none;
+    border-color: var(--rosa-medio);
+    box-shadow: 0 0 0 3px rgba(189, 94, 140, .12);
+}
+
+.formulario input[readonly] {
+    background: #fff5f8;
+    color: #866a78;
+}
+
+.acoes-formulario,
+.acoes-compromisso {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.botao-cancelar,
+.acao-tabela {
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--vinho);
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-cancelar:hover,
+.acao-tabela:hover {
+    background: var(--rosa-claro);
+}
+
+.acao-excluir:disabled,
+.acao-tabela:disabled,
+.botao-principal:disabled {
+    opacity: .5;
+    cursor: not-allowed;
+}
+
+.mensagem:empty {
+    display: none;
+}
+
+.mensagem.sucesso {
+    color: #267a42;
+}
+
+.mensagem.erro {
+    color: #b00020;
+}
+
+.item-compromisso {
+    grid-template-columns: minmax(125px, 175px) minmax(0, 1fr) auto;
+}
+
+.acoes-compromisso {
+    justify-content: flex-end;
+}
+
+.painel-agendamento {
+    margin-bottom: 20px;
+}
+
+@media (max-width: 700px) {
+    .formulario-agenda {
+        grid-template-columns: 1fr;
+    }
+
+    .campo-largo {
+        grid-column: auto;
+    }
+
+    .item-compromisso {
+        grid-template-columns: 1fr;
+    }
+
+    .acoes-compromisso {
+        justify-content: flex-start;
+    }
+}
+
+.horario-compromisso {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: #bd5e8c;
+    font-size: 13px;
+}
+
+.horario-compromisso strong {
+    color: #85465e;
+    font-size: 15px;
+}
+
+.horario-compromisso span {
+    color: #8a6878;
+    font-size: 12px;
+}
+
+[hidden] {
+    display: none !important;
+}
