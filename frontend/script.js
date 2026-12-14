@@ -4,7 +4,7 @@
 
 // Para testar localmente, mantenha http://localhost:3000.
 // Quando publicar o backend, substitua pela URL pública da API.
-const API_BASE_URL = "http://localhost:3000";
+const API_BASE_URL = "https://glow-beauty-api-cnp6.onrender.com";
 
 const API = {
     clientes: `${API_BASE_URL}/clientes`,
@@ -238,6 +238,7 @@ async function carregarClientes() {
         const resultado = await requisicaoAPI(API.clientes);
 
         clientes = extrairLista(resultado, ["clientes"]);
+        preencherClientesAgenda();
 
         renderizarClientes(
             document.getElementById("buscarCliente")?.value || ""
@@ -272,6 +273,8 @@ async function carregarServicos() {
         const resultado = await requisicaoAPI(API.servicos);
 
         servicos = extrairLista(resultado, ["servicos"]);
+
+        preencherServicosAgenda();
 
         renderizarServicos(
             document.getElementById("buscarServico")?.value || ""
@@ -926,29 +929,58 @@ function nomeDoServico(agendamento) {
         `Serviço #${agendamento.servico?.id ?? "?"}`;
 }
 
+// ========================================
+// EXCLUIR AGENDAMENTO
+// ========================================
+
+async function excluirAgendamento(agendamento) {
+    const confirmar = confirm(
+        `Deseja realmente excluir o agendamento de ${nomeDoCliente(agendamento)} para ${nomeDoServico(agendamento)}?`
+    );
+
+    if (!confirmar) return;
+
+    try {
+        await requisicaoAPI(
+            `${API.agendamentos}/${agendamento.id}`,
+            "DELETE"
+        );
+
+        await carregarAgendamentos();
+
+        mostrarMensagem(
+            "mensagemCompromisso",
+            "Agendamento excluído com sucesso!"
+        );
+
+    } catch (erro) {
+        mostrarMensagem(
+            "mensagemCompromisso",
+            erro.message,
+            "erro"
+        );
+    }
+}
+
 function criarItemAgendamento(agendamento) {
     const item = document.createElement("article");
-
     item.className = "item-compromisso";
 
+    // Data e horário
     const horario = document.createElement("div");
-
     horario.className = "horario-compromisso";
-
     horario.textContent = formatarDataHora(
         agendamento.data_hora_inicio
     );
 
+    // Informações do cliente e serviço
     const detalhe = document.createElement("div");
-
     detalhe.className = "detalhe-compromisso";
 
     const titulo = document.createElement("strong");
-
     titulo.textContent = nomeDoCliente(agendamento);
 
     const descricao = document.createElement("span");
-
     descricao.textContent =
         `${nomeDoServico(agendamento)} · até ${formatarDataHora(agendamento.data_hora_fim)}`;
 
@@ -956,23 +988,123 @@ function criarItemAgendamento(agendamento) {
 
     if (agendamento.observacoes) {
         const observacoes = document.createElement("span");
-
         observacoes.textContent =
             `Observações: ${agendamento.observacoes}`;
-
         detalhe.appendChild(observacoes);
     }
 
-    const status = document.createElement("span");
+    // Área de status e alteração
+    const controles = document.createElement("div");
+    controles.className = "acoes-status";
 
-    status.className = "status-compromisso";
+    const statusAtual = document.createElement("span");
+    statusAtual.className = "status-compromisso";
+    statusAtual.textContent = traduzirStatus(agendamento.status);
 
-    status.textContent = traduzirStatus(agendamento.status);
+    const selecionarStatus = document.createElement("select");
+    selecionarStatus.className = "select-status";
+    selecionarStatus.setAttribute(
+        "aria-label",
+        `Novo status para ${nomeDoCliente(agendamento)}`
+    );
 
-    item.append(horario, detalhe, status);
+    const opcoes = [
+        { valor: "agendado", texto: "Agendado" },
+        { valor: "pendente", texto: "Pendente" },
+        { valor: "confirmado", texto: "Confirmado" },
+        { valor: "cancelado", texto: "Cancelado" },
+        { valor: "concluido", texto: "Concluído" }
+    ];
+
+    opcoes.forEach(opcao => {
+        const option = document.createElement("option");
+        option.value = opcao.valor;
+        option.textContent = opcao.texto;
+        selecionarStatus.appendChild(option);
+    });
+
+    selecionarStatus.value = opcoes.some(
+        opcao => opcao.valor === agendamento.status
+    ) ? agendamento.status : "pendente";
+
+    // Botão para salvar alteração
+    const botaoAlterar = document.createElement("button");
+    botaoAlterar.type = "button";
+    botaoAlterar.className = "botao-alterar-status";
+    botaoAlterar.textContent = "Alterar status";
+
+    botaoAlterar.addEventListener("click", async () => {
+        const novoStatus = selecionarStatus.value;
+
+        if (novoStatus === agendamento.status) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Selecione um status diferente do atual.",
+                "erro"
+            );
+            return;
+        }
+
+        botaoAlterar.disabled = true;
+        selecionarStatus.disabled = true;
+        botaoAlterar.textContent = "Salvando...";
+
+        try {
+            await requisicaoAPI(
+                `${API.agendamentos}/${agendamento.id}`,
+                "PUT",
+                {
+                    status: novoStatus
+                }
+            );
+
+            await carregarAgendamentos();
+
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Status do agendamento atualizado com sucesso!"
+            );
+
+        } catch (erro) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                erro.message,
+                "erro"
+            );
+
+        } finally {
+            botaoAlterar.disabled = false;
+            selecionarStatus.disabled = false;
+            botaoAlterar.textContent = "Alterar status";
+        }
+    });
+
+    // Botão para excluir agendamento
+if (document.body.dataset.page === "agenda") {
+    const botaoExcluir = document.createElement("button");
+
+    botaoExcluir.type = "button";
+    botaoExcluir.className = "botao-excluir-agendamento";
+    botaoExcluir.textContent = "Excluir";
+
+    botaoExcluir.addEventListener("click", () => {
+        excluirAgendamento(agendamento);
+    });
+
+    controles.appendChild(botaoExcluir);
+}
+
+controles.append(
+    statusAtual,
+    selecionarStatus,
+    botaoAlterar
+);
+
+item.append(horario, detalhe, controles);
 
     return item;
 }
+
 
 // ========================================
 // AGENDA - LISTAR E FILTRAR
@@ -1119,6 +1251,269 @@ document.getElementById("limparFiltroAgenda")?.addEventListener(
         renderizarAgenda();
     }
 );
+
+
+ // ========================================
+ // PREENCHER CLIENTES NA AGENDA
+ // ========================================
+
+function preencherClientesAgenda() {
+    const select = document.getElementById("clienteCompromisso");
+
+    if (!select) return;
+
+    const valorAtual = select.value;
+
+    select.replaceChildren();
+
+    const inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecione um cliente";
+    select.appendChild(inicial);
+
+    if (clientes.length === 0) {
+        const vazio = document.createElement("option");
+        vazio.disabled = true;
+        vazio.textContent = "Nenhum cliente cadastrado";
+        select.appendChild(vazio);
+        return;
+    }
+
+    clientes.forEach(cliente => {
+        const opcao = document.createElement("option");
+
+        opcao.value = String(cliente.id);
+        opcao.textContent =
+            `${cliente.nome} - ${cliente.telefone}`;
+
+        select.appendChild(opcao);
+    });
+
+    select.value = valorAtual;
+}
+
+// ========================================
+// PREENCHER SERVIÇOS NA AGENDA
+// ========================================
+
+function preencherServicosAgenda() {
+    const select = document.getElementById("servicoCompromisso");
+
+    if (!select) return;
+
+    const valorAtual = select.value;
+
+    select.replaceChildren();
+
+    const inicial = document.createElement("option");
+    inicial.value = "";
+    inicial.textContent = "Selecione um serviço";
+    select.appendChild(inicial);
+
+    const disponiveis = servicos.filter(
+        servico => servico.ativo !== false
+    );
+
+    if (disponiveis.length === 0) {
+        const vazio = document.createElement("option");
+        vazio.disabled = true;
+        vazio.textContent = "Nenhum serviço cadastrado";
+        select.appendChild(vazio);
+        atualizarHorarioFimAgenda();
+        return;
+    }
+
+    disponiveis.forEach(servico => {
+        const opcao = document.createElement("option");
+
+        opcao.value = String(servico.id);
+        opcao.textContent =
+            `${servico.nome} - ${servico.duracao_minutos} minutos`;
+
+        select.appendChild(opcao);
+    });
+
+    select.value = valorAtual;
+
+    atualizarHorarioFimAgenda();
+}
+
+// ========================================
+// CALCULAR PREVISÃO DE TÉRMINO
+// ========================================
+
+function atualizarHorarioFimAgenda() {
+    const inicio = document.getElementById(
+        "dataInicioCompromisso"
+    );
+
+    const servicoSelect = document.getElementById(
+        "servicoCompromisso"
+    );
+
+    const fim = document.getElementById("fimCompromisso");
+
+    if (!inicio || !servicoSelect || !fim) return;
+
+    const servico = servicos.find(
+        item => String(item.id) === servicoSelect.value
+    );
+
+    if (!inicio.value || !servico) {
+        fim.value = "";
+        return;
+    }
+
+    const dataInicio = new Date(inicio.value);
+
+    if (Number.isNaN(dataInicio.getTime())) {
+        fim.value = "";
+        return;
+    }
+
+    const dataFim = new Date(
+        dataInicio.getTime() +
+        Number(servico.duracao_minutos) * 60000
+    );
+
+    fim.value = dataFim.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+}
+
+document.getElementById("dataInicioCompromisso")
+    ?.addEventListener("change", atualizarHorarioFimAgenda);
+
+document.getElementById("servicoCompromisso")
+    ?.addEventListener("change", atualizarHorarioFimAgenda);
+
+// ========================================
+// CADASTRAR AGENDAMENTO
+// ========================================
+
+const formCompromisso = document.getElementById(
+    "formCompromisso"
+);
+
+if (formCompromisso) {
+    formCompromisso.addEventListener("submit", async evento => {
+        evento.preventDefault();
+
+        limparMensagem("mensagemCompromisso");
+
+        const clienteId = Number(
+            document.getElementById("clienteCompromisso").value
+        );
+
+        const servicoId = Number(
+            document.getElementById("servicoCompromisso").value
+        );
+
+        const dataInicio = document.getElementById(
+            "dataInicioCompromisso"
+        ).value;
+
+        const observacoes = document.getElementById(
+            "descricaoCompromisso"
+        ).value.trim();
+
+        const cliente = clientes.find(
+            item => item.id === clienteId
+        );
+
+        const servico = servicos.find(
+            item => item.id === servicoId
+        );
+
+        if (!cliente || !servico) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Selecione um cliente e um serviço.",
+                "erro"
+            );
+            return;
+        }
+
+        if (!dataInicio) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Informe a data e o horário.",
+                "erro"
+            );
+            return;
+        }
+
+        const inicio = new Date(dataInicio);
+
+        if (Number.isNaN(inicio.getTime())) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Data e horário inválidos.",
+                "erro"
+            );
+            return;
+        }
+
+        const fim = new Date(
+            inicio.getTime() +
+            Number(servico.duracao_minutos) * 60000
+        );
+
+        const dados = {
+            cliente: {
+                id: clienteId
+            },
+
+            servico: {
+                id: servicoId
+            },
+
+            data_hora_inicio: inicio.toISOString(),
+            data_hora_fim: fim.toISOString(),
+
+            status: "pendente",
+
+            observacoes: observacoes || null
+        };
+
+        const botao = document.getElementById(
+            "btnSalvarCompromisso"
+        );
+
+        botao.disabled = true;
+
+        try {
+            await requisicaoAPI(
+                API.agendamentos,
+                "POST",
+                dados
+            );
+
+            mostrarMensagem(
+                "mensagemCompromisso",
+                "Agendamento cadastrado com sucesso!"
+            );
+
+            formCompromisso.reset();
+
+            atualizarHorarioFimAgenda();
+
+            await carregarAgendamentos();
+
+        } catch (erro) {
+            mostrarMensagem(
+                "mensagemCompromisso",
+                erro.message,
+                "erro"
+            );
+
+        } finally {
+            botao.disabled = false;
+        }
+    });
+}
+
 
 // ========================================
 // INICIALIZAÇÃO DO SISTEMA

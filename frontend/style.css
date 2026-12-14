@@ -634,3 +634,90 @@ td {
 [hidden] {
     display: none !important;
 }
+
+
+/* CONTROLES DE STATUS DA AGENDA */
+
+.acoes-status {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 155px;
+}
+
+.select-status {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px;
+    border: 1px solid var(--borda);
+    border-radius: 7px;
+    background: white;
+    color: var(--texto);
+    font-size: 12px;
+    outline: none;
+}
+
+.select-status:focus {
+    border-color: var(--rosa-medio);
+}
+
+.botao-alterar-status {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 7px;
+    background: var(--vinho);
+    color: white;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-alterar-status:hover {
+    background: var(--rosa-medio);
+}
+
+.botao-alterar-status:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 560px) {
+    .acoes-status {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .select-status,
+    .botao-alterar-status {
+        max-width: 260px;
+    }
+}
+
+/* BOTÃO DE EXCLUIR AGENDAMENTO */
+
+.botao-excluir-agendamento {
+    width: 100%;
+    min-height: 36px;
+    padding: 8px 12px;
+    border: 1px solid #d98b9b;
+    border-radius: 7px;
+    background: #fff0f2;
+    color: #a83250;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.2s;
+}
+
+.botao-excluir-agendamento:hover {
+    background: #a83250;
+    color: white;
+}
+
+.botao-excluir-agendamento:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
