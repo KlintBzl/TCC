@@ -986,13 +986,15 @@ function criarItemAgendamento(agendamento) {
 
     detalhe.append(titulo, descricao);
 
-    if (agendamento.observacoes) {
-        const observacoes = document.createElement("span");
-        observacoes.textContent =
-            `Observações: ${agendamento.observacoes}`;
-        detalhe.appendChild(observacoes);
-    }
+   if (agendamento.observacoes) {
+    const observacoes = document.createElement("span");
 
+    observacoes.className = "observacoes-compromisso";
+    observacoes.textContent =
+        `Observações: ${agendamento.observacoes}`;
+
+    detalhe.appendChild(observacoes);
+}
     // Área de status e alteração
     const controles = document.createElement("div");
     controles.className = "acoes-status";
